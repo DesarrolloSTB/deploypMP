@@ -1,0 +1,21 @@
+{
+  "name": "deploymp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Comparativa Multi-Cloud y Multi-PaaS con React, Fastify y Turborepo",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "build:qa": "turbo build:qa",
+    "check-types": "turbo check-types",
+    "start:api": "pnpm --filter @repo/api start"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14",
+    "typescript": "^7.0.2"
+  }
+}
