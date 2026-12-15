@@ -1,2 +1,147 @@
-Start proyect
+# deployMP
 
+Monorepo de referencia para comparar Vercel, Netlify, Render, Railway, Heroku,
+DigitalOcean App Platform, AWS Amplify Gen 2 y Supabase.
+
+La aplicación presenta filosofía, casos de uso, capacidades y referencias de
+precio. El frontend React consume una API Fastify; ambas aplicaciones comparten
+el catálogo y el cálculo de costos mediante `@repo/core-data`.
+
+## Requisitos
+
+- Node.js 20 o posterior
+- Corepack habilitado (incluido con Node.js)
+- pnpm 12.29.0, fijado en `package.json`
+
+## Inicio local en Windows PowerShell
+
+Desde la carpeta raíz del repositorio:
+
+```powershell
+corepack enable
+pnpm install
+pnpm dev
+```
+
+Abre <http://localhost:5173>. La API escucha en <http://localhost:3001>.
+Las variables locales de la API están en `apps/api/.env`; el frontend local
+utiliza `apps/web/.env.development`.
+
+También puedes iniciar cada aplicación por separado desde la raíz:
+
+```powershell
+pnpm --filter @repo/api dev
+```
+
+En otra terminal:
+
+```powershell
+pnpm --filter @repo/web dev
+```
+
+Si clonas el repositorio, crea la configuración local de la API a partir de la
+plantilla:
+
+```powershell
+Copy-Item apps\api\.env.example apps\api\.env
+```
+
+## Comandos
+
+| Comando | Descripción |
+| --- | --- |
+| `pnpm dev` | Inicia API y frontend con Turborepo |
+| `pnpm check-types` | Comprueba los tipos de todos los paquetes |
+| `pnpm build` | Construye catálogo, API y frontend |
+| `pnpm build:qa` | Construye el frontend con el modo de Vite `qa` |
+| `pnpm start:api` | Inicia la API compilada |
+
+## Variables de entorno
+
+| Archivo/variable | Uso |
+| --- | --- |
+| `apps/api/.env` | Configuración local: `HOST`, `PORT` y `CORS_ORIGIN` |
+| `apps/api/.env.example` | Plantilla versionada para crear el archivo local |
+| `VITE_API_URL` | URL pública de la API usada durante el build del frontend |
+| `apps/web/.env.development` | API local `http://localhost:3001` |
+| `apps/web/.env.qa` | URL de ejemplo que debe reemplazarse por la API QA |
+| `apps/web/.env.production` | URL de ejemplo que debe reemplazarse por la API PROD |
+
+En cada proveedor de hosting configura `VITE_API_URL` con la URL real de la API
+antes de construir el frontend. Vite incluye estas variables en los archivos
+públicos del build: nunca pongas secretos en variables `VITE_*`.
+
+La API acepta una lista de orígenes separados por coma en `CORS_ORIGIN`.
+Configura los valores de QA y producción en el panel de secretos/variables del
+proveedor, no en archivos versionados. El archivo `apps/api/.env` es solo para
+desarrollo local y está excluido de Git.
+
+## QA y producción
+
+- `qa`: rama y entorno de validación; crea el build con `pnpm build:qa`.
+- `main`: rama de producción; crea el build con `pnpm build`.
+- El workflow `.github/workflows/ci.yml` ejecuta la comprobación de tipos y el
+  build en pull requests y pushes a ambas ramas.
+- Configura las URLs de API, dominios, variables y despliegues en cada hosting.
+  El workflow valida el código, pero no publica automáticamente en un proveedor.
+
+## API
+
+| Método | Ruta | Respuesta |
+| --- | --- | --- |
+| `GET` | `/health` | Estado del servicio |
+| `GET` | `/api/platforms` | Catálogo de las ocho plataformas |
+| `GET` | `/api/platforms/:slug` | Detalle de una plataforma |
+| `POST` | `/api/estimate` | Estimación para plan, proyectos y entornos |
+
+Ejemplo PowerShell para consultar el catálogo:
+
+```powershell
+Invoke-RestMethod http://localhost:3001/api/platforms
+```
+
+Ejemplo PowerShell para estimar:
+
+```powershell
+$body = @{
+  tier = "production"
+  projects = 2
+  environments = 2
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri http://localhost:3001/api/estimate `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body $body
+```
+
+El estimador multiplica el precio mensual de entrada por proyectos y entornos.
+Es una referencia simplificada, no una cotización: no incluye excedentes, uso,
+impuestos, servicios adicionales ni diferencias regionales. Revisa las páginas
+oficiales enlazadas en el catálogo antes de tomar decisiones de compra.
+
+## Docker
+
+Construye la imagen desde la raíz del monorepo:
+
+```powershell
+docker build -f infra/docker/Dockerfile -t deploymp-api .
+docker run --rm -p 3001:3001 `
+  -e CORS_ORIGIN=http://localhost:5173 `
+  deploymp-api
+```
+
+La imagen inicia solo la API; el frontend se construye y despliega por separado.
+
+## Estructura
+
+```text
+apps/
+  api/                 API Fastify y rutas HTTP
+  web/                 Interfaz React + Vite
+packages/
+  core-data/           Tipos, catálogo y estimador compartidos
+infra/docker/          Imagen de producción de la API
+.github/workflows/     Validación CI para QA y PROD
+```
