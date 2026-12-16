@@ -106,7 +106,7 @@ jobs:
           VITE_API_URL="${API_URL%/api}" pnpm turbo run build --filter=web
           echo '/* /index.html 200' > apps/web/dist/_redirects
           npx -y supabase@3 functions deploy api --remote="$SUPABASE_PROJECT_REF" --use-api --yes
-          npx -y netlify-cli deploy --prod --no-build --site "$NETLIFY_SITE_ID" --dir="$PWD/apps/web/dist"
+          npx -y netlify-cli deploy --prod --no-build --filter=web --site "$NETLIFY_SITE_ID" --dir="$PWD/apps/web/dist"
 
       - name: Smoke API
         run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "$API_URL/health"
