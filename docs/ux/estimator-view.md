@@ -2,8 +2,10 @@
 
 Page: `apps/web/src/pages/EstimatePage.tsx`.
 Form: `apps/web/src/components/EstimateForm.tsx` (rules in `apps/web/src/lib/estimate-form.ts`).
-Goal: give the monthly cost of one platform for a given usage, split by environment.
-The user fills the form and presses "Calcular estimación"; the page calls `POST /api/estimate`.
+Goal: give the monthly cost of one platform for a given usage, split by environment,
+or compare up to 8 platforms for the same usage (DEP-74).
+The user fills the form and presses "Calcular estimación" (or "Comparar costos"); the page calls
+`POST /api/estimate` once per platform.
 
 ## Desktop (1280px)
 
@@ -63,7 +65,9 @@ The user fills the form and presses "Calcular estimación"; the page calls `POST
 
 | Field | Input | Rule (client side) |
 | --- | --- | --- |
-| Plataforma | `select`, options from `GET /api/platforms` | Required |
+| Modo | Two radio buttons: "Una plataforma", "Comparar plataformas" | Default "Una plataforma" |
+| Plataforma (single mode) | `select`, options from `GET /api/platforms` | Required |
+| Plataformas a comparar (compare mode) | `fieldset` with one checkbox per platform and a "N de 8" counter | 2 to 8 |
 | Instancias | `input type="number"` | Required, whole number, 1 to 20 |
 | Ancho de banda (GB / mes) | `input type="number"` | Required, number, 0 to 100000 |
 | Minutos de build / mes | `input type="number"` | Required, number, 0 to 100000 |
@@ -81,7 +85,23 @@ The user fills the form and presses "Calcular estimación"; the page calls `POST
 | --- | --- |
 | Empty | Text asking to fill the form and press "Calcular estimación" |
 | Loading | "Calculando..." inside the panel; the button is disabled |
-| Result | Total per month, plan base (only if more than 0) and one row per environment |
+| Result (single) | Total per month and a table per environment: instances, bandwidth, build and total; "Plan base" row when the plan costs more than 0. Under 480px each environment is a small card |
+| Result (compare) | Ordered list, cheapest first: rank, platform (link to its detail page), QA / PROD totals, monthly total and "+X" compared with the cheapest. The first item has the tag "Más barata" |
 | Error | "No se pudo calcular la estimación." with "Reintentar" when it makes sense |
 | Platforms error | The page shows the error state with "Reintentar" if the list cannot load |
-| Planned | DEP-74 compare mode (up to 8 platforms, cheapest first); DEP-75 component tests |
+| Planned | DEP-75 component tests for submit, error and compare |
+
+## Compare mode (1280px, right panel)
+
+```text
++----------------------------------------+
+| ESTIMACIÓN MENSUAL               (USD) |
+| <h2> Comparativa de 8 plataformas      |
+|----------------------------------------|
+| 01  Platform A  [Más barata]  20,00 US$|
+|     QA 0,00 · PROD 0,00 · Plan 20  por mes
+| 02  Platform B                24,20 US$|
+|     QA 2,10 · PROD 2,10        +4,20 US$
+| ... up to 8 rows, cheapest first ...   |
++----------------------------------------+
+```
