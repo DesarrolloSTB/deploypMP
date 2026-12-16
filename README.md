@@ -116,6 +116,10 @@ Invoke-RestMethod `
   -Body $body
 ```
 
+El frontend consume estos endpoints con el cliente tipado de
+`apps/web/src/lib/api.ts`. Las rutas y el uso del cliente están en
+[apps/web/README.md](apps/web/README.md).
+
 El estimador multiplica el precio mensual de entrada por proyectos y entornos.
 Es una referencia simplificada, no una cotización: no incluye excedentes, uso,
 impuestos, servicios adicionales ni diferencias regionales. Revisa las páginas
@@ -139,7 +143,9 @@ La imagen inicia solo la API; el frontend se construye y despliega por separado.
 ```text
 apps/
   api/                 API Fastify y rutas HTTP
-  web/                 Interfaz React + Vite
+  web/                 Interfaz React + Vite (ver apps/web/README.md)
+    src/pages/         Una página por ruta
+    src/lib/           Cliente API tipado
 packages/
   core-data/           Tipos, catálogo y estimador compartidos
 infra/docker/          Imagen de producción de la API
