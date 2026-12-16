@@ -1,28 +1,29 @@
-FROM node:22-alpine AS build
-
+FROM node:22-alpine AS base
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+    TURBO_TELEMETRY_DISABLED=1
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
 WORKDIR /app
-RUN corepack enable
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-COPY apps/api/package.json apps/api/package.json
-COPY packages/core-data/package.json packages/core-data/package.json
+FROM base AS prune
+COPY . .
+RUN pnpm dlx turbo prune api --docker
+
+FROM base AS install
+COPY --from=prune /app/out/json/ ./
+COPY --from=prune /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
 RUN pnpm install --frozen-lockfile
 
-COPY apps/api apps/api
-COPY packages/core-data packages/core-data
-RUN pnpm --filter api build
-RUN pnpm install --prod --filter api... --frozen-lockfile
+FROM install AS build
+COPY --from=prune /app/out/full/ ./
+RUN pnpm turbo run build --filter=api
+
+FROM build AS deploy
+RUN pnpm --filter=api deploy --prod /prod/api
 
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/apps/api/package.json ./apps/api/package.json
-COPY --from=build /app/apps/api/node_modules ./apps/api/node_modules
-COPY --from=build /app/apps/api/dist ./apps/api/dist
-COPY --from=build /app/packages/core-data/package.json ./packages/core-data/package.json
-COPY --from=build /app/packages/core-data/dist ./packages/core-data/dist
-
+COPY --from=deploy --chown=node:node /prod/api ./
+USER node
 EXPOSE 3001
-CMD ["node", "apps/api/dist/index.js"]
+CMD ["node", "dist/index.js"]
