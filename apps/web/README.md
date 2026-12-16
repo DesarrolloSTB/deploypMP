@@ -125,6 +125,20 @@ resultado. Un valor no válido en la URL (por ejemplo `?category=xyz`) se ignora
 "Limpiar filtros" vuelve a `/` y un contador con `aria-live` anuncia cuántas
 plataformas quedan.
 
+## Ordenar la tabla
+
+Los encabezados "Plataforma" y "Precio base" de la tabla comparativa son botones
+que ordenan las filas (`src/lib/sort.ts`):
+
+- Primer clic: orden ascendente. Segundo clic en la misma columna: descendente.
+- El encabezado activo tiene `aria-sort="ascending"` o `"descending"`; el otro,
+  `aria-sort="none"`. La flecha es decorativa (`aria-hidden`).
+- El orden queda en la URL como `?sort=name|price&dir=asc|desc` y se combina con
+  los filtros, por ejemplo `/?category=PaaS&sort=price&dir=asc`.
+- Si dos plataformas tienen el mismo precio, se ordenan por nombre.
+- Sin `sort` en la URL se mantiene el orden que devuelve la API. Un valor no
+  válido se ignora. "Limpiar filtros" no borra el orden.
+
 ## Layout y accesibilidad
 
 `src/components/Layout.tsx` es el marco común de todas las páginas (estilos en
@@ -155,7 +169,7 @@ detalle de plataforma), del layout y de los estados de carga y error están en
 ```text
 src/
   components/   Layout y componentes reutilizables (PlatformCard, PlatformFilters, ComparisonTable, Status, CategoryBadge)
-  lib/          Cliente API, ApiError, filtros de la URL, ayudas de errores y formateadores
+  lib/          Cliente API, ApiError, filtros y orden de la URL, ayudas de errores y formateadores
   pages/        Una página por ruta
   styles/       Design tokens (tokens.css)
   App.tsx       Rutas dentro de Layout

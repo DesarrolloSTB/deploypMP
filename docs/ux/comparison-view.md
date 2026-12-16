@@ -45,7 +45,7 @@ Goal: help the user understand the 8 platforms and compare them quickly.
 | | <Render>   | (PaaS)    | Sí     | 7 US$ / mes | Sí     | APIs, a...  | |
 | | ...                                                                  | |
 | +----------------------------------------------------------------------+ |
-| (planned, DEP-71: sortable columns)                                      |
+| Plataforma and Precio base headers sort the rows (aria-sort, DEP-71)     |
 | * Precio de entrada orientativo en USD...                                |
 +--------------------------------------------------------------------------+
 ```
@@ -94,6 +94,7 @@ Goal: help the user understand the 8 platforms and compare them quickly.
 | Search | Filters by name, tagline, best for, philosophy, strengths and trade-offs |
 | Category chips | Buttons with `aria-pressed`; "Todas" shows every platform |
 | Filters in the URL (DEP-70) | `category`, `maxMonthlyUsd`, `supportsDocker`, `freeTier` are sent to `GET /api/platforms`; `q` filters in the browser; all of them are kept in the URL, e.g. `/?category=PaaS&maxMonthlyUsd=10&supportsDocker=true` |
+| Sorting (DEP-71) | "Plataforma" and "Precio base" headers are buttons; first click ascending, second descending; `aria-sort` on the active header; kept in the URL as `?sort=name\|price&dir=asc\|desc` |
 | Result count | "N plataformas" with `aria-live="polite"`; "Limpiar filtros" is disabled when no filter is active |
 | Cards | Name is the link to `/platforms/:slug`; badge color by category (DEP-67) |
 | Table | `ComparisonTable` component (DEP-69): caption, `th scope="col"`, platform name in `th scope="row"` links to `/platforms/:slug`; columns Plataforma, Categoría, Nivel gratis, Precio base, Docker, Ideal para; follows the search and category filters; empty text "No hay plataformas que coincidan con tus filtros." |
