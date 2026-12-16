@@ -33,14 +33,14 @@ describe("estimateMonthlyCost", () => {
   });
 
   it("throws RangeError for out-of-range projects or environments", () => {
-    expect(() =>
-      estimateMonthlyCost({ tier: "hobby", projects: 0, environments: 1 })
-    ).toThrow(RangeError);
-    expect(() =>
-      estimateMonthlyCost({ tier: "hobby", projects: 21, environments: 1 })
-    ).toThrow(RangeError);
-    expect(() =>
-      estimateMonthlyCost({ tier: "hobby", projects: 1, environments: 4 })
-    ).toThrow(RangeError);
+    expect(() => estimateMonthlyCost({ tier: "hobby", projects: 0, environments: 1 })).toThrow(
+      RangeError
+    );
+    expect(() => estimateMonthlyCost({ tier: "hobby", projects: 21, environments: 1 })).toThrow(
+      RangeError
+    );
+    expect(() => estimateMonthlyCost({ tier: "hobby", projects: 1, environments: 4 })).toThrow(
+      RangeError
+    );
   });
 });

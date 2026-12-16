@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import type {
-  EstimateResult,
-  Platform,
-  PlatformCategory,
-  PlanTier
-} from "@deploypmp/core-data";
+import type { EstimateResult, Platform, PlatformCategory, PlanTier } from "@deploypmp/core-data";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 const CATEGORIES: Array<PlatformCategory | "Todas"> = [
@@ -20,11 +15,7 @@ interface ApiResponse<T> {
   error?: string;
 }
 
-async function getData<T>(
-  path: string,
-  signal?: AbortSignal,
-  init?: RequestInit
-): Promise<T> {
+async function getData<T>(path: string, signal?: AbortSignal, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, { ...init, signal });
   const result = (await response.json()) as ApiResponse<T>;
 
@@ -72,12 +63,7 @@ function PlatformCard({ platform }: { platform: Platform }) {
         <strong>{formatUsd(platform.pricing.productionMonthlyUsd)}</strong>
         <span>/ mes · producción</span>
       </div>
-      <a
-        className="text-link"
-        href={platform.pricing.officialUrl}
-        target="_blank"
-        rel="noreferrer"
-      >
+      <a className="text-link" href={platform.pricing.officialUrl} target="_blank" rel="noreferrer">
         Ver precios oficiales <span aria-hidden="true">↗</span>
       </a>
     </article>
@@ -172,15 +158,17 @@ function App() {
 
       <section className="hero" id="inicio">
         <div className="hero-content">
-          <span className="pill"><span className="status-dot" /> GUÍA INDEPENDIENTE · 8 PLATAFORMAS</span>
+          <span className="pill">
+            <span className="status-dot" /> GUÍA INDEPENDIENTE · 8 PLATAFORMAS
+          </span>
           <h1>
             Elige dónde
             <br />
             <span>desplegar.</span>
           </h1>
           <p>
-            Una comparativa clara de plataformas cloud y PaaS para que tu próxima
-            decisión de infraestructura sea más sencilla.
+            Una comparativa clara de plataformas cloud y PaaS para que tu próxima decisión de
+            infraestructura sea más sencilla.
           </p>
           <div className="hero-actions">
             <a className="button button-primary" href="#plataformas">
@@ -213,8 +201,8 @@ function App() {
 
       <section className="intro-strip" aria-label="Resumen de la comparativa">
         <p>
-          <strong>Una decisión de arquitectura, no solo un precio.</strong> Compara
-          filosofía, capacidades y costos de referencia en un solo lugar.
+          <strong>Una decisión de arquitectura, no solo un precio.</strong> Compara filosofía,
+          capacidades y costos de referencia en un solo lugar.
         </p>
         <span>DATOS CENTRALIZADOS · API FASTIFY</span>
       </section>
@@ -226,8 +214,8 @@ function App() {
             <h2>Ocho formas de llevar tu app a producción.</h2>
           </div>
           <p>
-            Cada plataforma resuelve un problema distinto. Descubre qué prioriza
-            y para qué tipo de equipo encaja mejor.
+            Cada plataforma resuelve un problema distinto. Descubre qué prioriza y para qué tipo de
+            equipo encaja mejor.
           </p>
         </div>
 
@@ -284,8 +272,8 @@ function App() {
               <h2>Capacidades de un vistazo.</h2>
             </div>
             <p>
-              Una orientación inicial. La disponibilidad y los límites concretos
-              dependen del plan y la región.
+              Una orientación inicial. La disponibilidad y los límites concretos dependen del plan y
+              la región.
             </p>
           </div>
           {!platformError && platforms.length > 0 && (
@@ -307,7 +295,9 @@ function App() {
                   {platforms.map((platform) => (
                     <tr key={platform.slug}>
                       <th scope="row">{platform.name}</th>
-                      <td><span className="table-category">{platform.category}</span></td>
+                      <td>
+                        <span className="table-category">{platform.category}</span>
+                      </td>
                       <td>{platform.features.frontend ? "Sí" : "—"}</td>
                       <td>{platform.features.backend ? "Sí" : "—"}</td>
                       <td>{platform.features.database ? "Sí" : "—"}</td>
@@ -323,8 +313,8 @@ function App() {
             </div>
           )}
           <p className="table-footnote">
-            * Precio de entrada orientativo en USD. No representa una cotización;
-            consulta el sitio oficial para límites, consumo e impuestos.
+            * Precio de entrada orientativo en USD. No representa una cotización; consulta el sitio
+            oficial para límites, consumo e impuestos.
           </p>
         </div>
       </section>
@@ -334,8 +324,8 @@ function App() {
           <span className="eyebrow">03 / ESTIMADOR</span>
           <h2>Un punto de partida para tu presupuesto.</h2>
           <p>
-            Compara planes de entrada según cantidad de proyectos y entornos. La
-            estimación no sustituye una cotización de cada proveedor.
+            Compara planes de entrada según cantidad de proyectos y entornos. La estimación no
+            sustituye una cotización de cada proveedor.
           </p>
           <div className="tier-switch" role="group" aria-label="Tipo de plan">
             <button
@@ -358,7 +348,10 @@ function App() {
             </button>
           </div>
           <label className="range-control">
-            <span><strong>Proyectos</strong><output>{projects}</output></span>
+            <span>
+              <strong>Proyectos</strong>
+              <output>{projects}</output>
+            </span>
             <input
               type="range"
               min="1"
@@ -368,7 +361,10 @@ function App() {
             />
           </label>
           <label className="range-control">
-            <span><strong>Entornos por proyecto</strong><output>{environments}</output></span>
+            <span>
+              <strong>Entornos por proyecto</strong>
+              <output>{environments}</output>
+            </span>
             <input
               type="range"
               min="1"
@@ -387,7 +383,11 @@ function App() {
             </div>
             <span className="estimate-badge">USD</span>
           </div>
-          {estimateError && <p className="inline-error" role="alert">{estimateError}</p>}
+          {estimateError && (
+            <p className="inline-error" role="alert">
+              {estimateError}
+            </p>
+          )}
           {!estimate && !estimateError && <p className="notice">Calculando...</p>}
           {estimate && (
             <>
@@ -401,7 +401,9 @@ function App() {
                 ))}
               </ol>
               <div className="estimate-assumptions">
-                {estimate.assumptions.map((assumption) => <p key={assumption}>{assumption}</p>)}
+                {estimate.assumptions.map((assumption) => (
+                  <p key={assumption}>{assumption}</p>
+                ))}
               </div>
             </>
           )}
@@ -409,7 +411,9 @@ function App() {
       </section>
 
       <footer className="footer">
-        <a className="wordmark" href="#inicio">deploy<span>MP</span></a>
+        <a className="wordmark" href="#inicio">
+          deploy<span>MP</span>
+        </a>
         <p>Una guía de referencia. Los precios cambian: verifica siempre con cada proveedor.</p>
         <a href="#inicio">Volver arriba ↑</a>
       </footer>

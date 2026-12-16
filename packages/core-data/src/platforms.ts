@@ -22,7 +22,8 @@ export const PLATFORMS: Platform[] = [
     pricing: {
       hobbyMonthlyUsd: 0,
       productionMonthlyUsd: 20,
-      model: "Plan gratuito para uso personal; Pro desde aproximadamente USD 20 por usuario al mes.",
+      model:
+        "Plan gratuito para uso personal; Pro desde aproximadamente USD 20 por usuario al mes.",
       caveat:
         "Referencia de entrada; funciones, transferencia, equipo e impuestos pueden cambiar el total.",
       officialUrl: "https://vercel.com/pricing"
@@ -42,8 +43,7 @@ export const PLATFORMS: Platform[] = [
     tagline: "Plataforma web con workflows de deploy y edge.",
     philosophy:
       "Automatiza el ciclo de vida de un sitio moderno integrando build, deploy, distribución y funciones en un mismo flujo.",
-    bestFor:
-      "Sitios estáticos, Jamstack, documentación y equipos que priorizan deploy previews.",
+    bestFor: "Sitios estáticos, Jamstack, documentación y equipos que priorizan deploy previews.",
     strengths: [
       "Previews y deploys conectados al repositorio",
       "Funciones y formularios integrados",
@@ -124,9 +124,9 @@ export const PLATFORMS: Platform[] = [
     pricing: {
       hobbyMonthlyUsd: 5,
       productionMonthlyUsd: 20,
-      model: "Planes de entrada con crédito/uso incluido; referencia desde aproximadamente USD 5 al mes.",
-      caveat:
-        "El cargo final es por recursos consumidos y puede superar el precio de entrada.",
+      model:
+        "Planes de entrada con crédito/uso incluido; referencia desde aproximadamente USD 5 al mes.",
+      caveat: "El cargo final es por recursos consumidos y puede superar el precio de entrada.",
       officialUrl: "https://railway.com/pricing"
     },
     features: {
@@ -192,7 +192,8 @@ export const PLATFORMS: Platform[] = [
     pricing: {
       hobbyMonthlyUsd: 0,
       productionMonthlyUsd: 5,
-      model: "Componentes estáticos con nivel gratuito; servicios web básicos desde aproximadamente USD 5 al mes.",
+      model:
+        "Componentes estáticos con nivel gratuito; servicios web básicos desde aproximadamente USD 5 al mes.",
       caveat:
         "El costo depende de componentes, región, base de datos, transferencia y redundancia.",
       officialUrl: "https://www.digitalocean.com/pricing/app-platform"
@@ -261,8 +262,7 @@ export const PLATFORMS: Platform[] = [
       hobbyMonthlyUsd: 0,
       productionMonthlyUsd: 25,
       model: "Plan gratuito para comenzar; Pro desde aproximadamente USD 25 por proyecto al mes.",
-      caveat:
-        "Proyectos adicionales, compute, almacenamiento y egreso pueden aumentar la factura.",
+      caveat: "Proyectos adicionales, compute, almacenamiento y egreso pueden aumentar la factura.",
       officialUrl: "https://supabase.com/pricing"
     },
     features: {
