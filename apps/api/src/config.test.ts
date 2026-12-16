@@ -14,7 +14,8 @@ describe("loadConfig", () => {
       APP_ENV: "local",
       PORT: 3000,
       HOST: "0.0.0.0",
-      CORS_ORIGIN: "http://localhost:5173"
+      CORS_ORIGIN: "http://localhost:5173",
+      SERVE_STATIC: false
     });
   });
 

@@ -5,7 +5,8 @@ const envSchema = z.object({
   APP_ENV: z.enum(["local", "qa", "prod"]).default("local"),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   HOST: z.string().min(1).default("0.0.0.0"),
-  CORS_ORIGIN: z.string().min(1).default("http://localhost:5173")
+  CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
+  SERVE_STATIC: z.stringbool().default(false)
 });
 
 export type ApiConfig = z.infer<typeof envSchema>;
