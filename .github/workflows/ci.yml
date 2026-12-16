@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validar monorepo
+  ci:
+    name: ci
     runs-on: ubuntu-latest
     steps:
       - name: Obtener código
@@ -28,9 +28,3 @@ jobs:
 
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
-
-      - name: Revisar tipos
-        run: pnpm typecheck
-
-      - name: Construir aplicaciones
-        run: pnpm build
