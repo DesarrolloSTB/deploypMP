@@ -13,6 +13,7 @@
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
+    "lint": "eslint .",
     "typecheck": "tsc --project tsconfig.json --noEmit"
   },
   "devDependencies": {
