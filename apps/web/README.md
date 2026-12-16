@@ -185,9 +185,13 @@ preparación en `src/test/setup.ts`, datos de prueba en `src/test/platforms.ts`)
 | `src/components/ComparisonTable.test.tsx` | Tabla semántica, columnas, enlaces, mensaje vacío, ordenar con clic y teclado |
 | `src/pages/HomePage.test.tsx` | Filtros desde la URL, llamada a la API con el query string, búsqueda, "Limpiar filtros" |
 | `src/lib/rank.test.ts` | Orden de la comparativa del estimador, diferencia con la más barata, empates |
+| `src/lib/estimate-form.test.ts` | Reglas del formulario del estimador (campos obligatorios, límites, entero, entornos, 2 a 8 plataformas), cuerpos de `POST /api/estimate`, errores 400 por campo |
+| `src/components/EstimateBreakdown.test.tsx` | Tabla del desglose: columnas, una fila por entorno, fila "Plan base" y total |
+| `src/pages/EstimatePage.test.tsx` | Campos con label, errores en línea sin llamar a la API, envío con total y desglose, error 400 junto al campo, error 500 con "Reintentar", modo comparar ordenado de la más barata a la más cara |
 
-La página principal se prueba con una API falsa (`fetch` simulado), así que no
-hace falta tener la API en marcha.
+La página principal y el estimador se prueban con una API falsa (`fetch`
+simulado; la del estimador está en `src/test/estimates.ts`), así que no hace
+falta tener la API en marcha.
 
 ```powershell
 pnpm --filter web test
