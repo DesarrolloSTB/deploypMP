@@ -42,3 +42,13 @@ jobs:
 
       - name: Validar con Turbo
         run: pnpm turbo run lint typecheck test build
+
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Construir imagen
+        run: docker build -f infra/docker/Dockerfile .
