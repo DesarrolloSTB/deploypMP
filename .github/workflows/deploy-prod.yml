@@ -1,0 +1,17 @@
+name: Deploy PROD
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy PROD
+    needs: ci
+    uses: ./.github/workflows/deploy-provider.yml
+    with:
+      environment: production
+    secrets: inherit
