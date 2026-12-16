@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-16T19:01:23.375Z",
+  "settings": {
+    "connections": 10,
+    "durationSeconds": 30,
+    "runs": 3
+  },
+  "workload": {
+    "instances": 1,
+    "bandwidthGb": 20,
+    "buildMinutes": 100,
+    "environments": ["qa", "prod"]
+  },
+  "results": [
+    {
+      "slug": "supabase",
+      "coldStartMs": 794,
+      "requests": 4677,
+      "p50Ms": 157,
+      "p95Ms": 324,
+      "errorRate": 0,
+      "deploySeconds": null,
+      "monthlyUsd": 25
+    },
+    {
+      "slug": "render",
+      "coldStartMs": 12810,
+      "requests": 3752,
+      "p50Ms": 215,
+      "p95Ms": 355,
+      "errorRate": 0,
+      "deploySeconds": null,
+      "monthlyUsd": 19.26
+    }
+  ]
+}
