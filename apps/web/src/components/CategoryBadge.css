@@ -1,0 +1,14 @@
+/* Category badge: one color pair per platform category (tokens in styles/tokens.css) */
+.badge {
+  display: inline-block;
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-xs);
+  font: var(--weight-medium) var(--text-2xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.badge--frontend { background: var(--color-cat-frontend-bg); color: var(--color-cat-frontend-text); }
+.badge--paas { background: var(--color-cat-paas-bg); color: var(--color-cat-paas-text); }
+.badge--cloud { background: var(--color-cat-cloud-bg); color: var(--color-cat-cloud-text); }
+.badge--baas { background: var(--color-cat-baas-bg); color: var(--color-cat-baas-text); }
