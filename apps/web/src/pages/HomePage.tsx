@@ -164,7 +164,11 @@ export function HomePage() {
             </p>
           </div>
           {platformError === null && !(loading && platforms.length === 0) && (
-            <ComparisonTable platforms={visiblePlatforms} />
+            <ComparisonTable
+              platforms={visiblePlatforms}
+              sort={filters.sort}
+              onSortChange={(sort) => updateFilters({ ...filters, q: search, sort })}
+            />
           )}
           <p className="table-footnote">
             * Precio de entrada orientativo en USD. No representa una cotización;

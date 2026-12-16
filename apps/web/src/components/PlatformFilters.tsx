@@ -100,7 +100,7 @@ export function PlatformFilters({
         <button
           type="button"
           className="filter-clear"
-          onClick={() => onChange(EMPTY_FILTERS)}
+          onClick={() => onChange({ ...EMPTY_FILTERS, sort: filters.sort })}
           disabled={!hasActiveFilters(filters)}
         >
           Limpiar filtros

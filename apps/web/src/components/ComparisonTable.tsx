@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Platform } from "@deploypmp/core-data";
 import { formatUsd } from "../lib/format";
+import { ariaSort, nextSort, sortPlatforms, type SortKey, type SortState } from "../lib/sort";
 import { CategoryBadge } from "./CategoryBadge";
 import "./ComparisonTable.css";
 
@@ -9,6 +10,10 @@ export const EMPTY_TABLE_MESSAGE = "No hay plataformas que coincidan con tus fil
 interface ComparisonTableProps {
   platforms: Platform[];
   caption?: string;
+  /** Current sort. Without it the rows keep the order they arrive in. */
+  sort?: SortState;
+  /** When given, the "Plataforma" and "Precio base" headers become sort buttons. */
+  onSortChange?: (sort: SortState) => void;
 }
 
 function YesNo({ value }: { value: boolean }) {
@@ -19,13 +24,36 @@ function YesNo({ value }: { value: boolean }) {
   );
 }
 
+const SORT_ICON = { ascending: "\u2191", descending: "\u2193", none: "\u2195" } as const;
+
 export function ComparisonTable({
   platforms,
-  caption = "Comparativa de plataformas de despliegue"
+  caption = "Comparativa de plataformas de despliegue",
+  sort,
+  onSortChange
 }: ComparisonTableProps) {
   if (platforms.length === 0) {
     return <p className="notice comparison-empty">{EMPTY_TABLE_MESSAGE}</p>;
   }
+
+  const rows = sortPlatforms(platforms, sort);
+
+  const sortableHeader = (key: SortKey, label: string) => {
+    const state = ariaSort(sort, key);
+    if (!onSortChange) return <th scope="col">{label}</th>;
+    return (
+      <th scope="col" aria-sort={state}>
+        <button
+          type="button"
+          className={state === "none" ? "sort-button" : "sort-button active"}
+          onClick={() => onSortChange(nextSort(sort, key))}
+        >
+          {label}
+          <span className="sort-icon" aria-hidden="true">{SORT_ICON[state]}</span>
+        </button>
+      </th>
+    );
+  };
 
   return (
     <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>
@@ -33,16 +61,16 @@ export function ComparisonTable({
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
-            <th scope="col">Plataforma</th>
+            {sortableHeader("name", "Plataforma")}
             <th scope="col">Categoría</th>
             <th scope="col">Nivel gratis</th>
-            <th scope="col">Precio base*</th>
+            {sortableHeader("price", "Precio base*")}
             <th scope="col">Docker</th>
             <th scope="col">Ideal para</th>
           </tr>
         </thead>
         <tbody>
-          {platforms.map((platform) => (
+          {rows.map((platform) => (
             <tr key={platform.slug}>
               <th scope="row">
                 <Link className="row-link" to={`/platforms/${platform.slug}`}>
