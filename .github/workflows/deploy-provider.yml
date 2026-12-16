@@ -58,7 +58,13 @@ jobs:
       # DEP-30: heroku deploy
       - name: Deploy heroku
         if: matrix.provider == 'heroku'
-        run: echo "heroku deploy pendiente (DEP-30)"
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+          HEROKU_APP: ${{ vars.HEROKU_APP }}
+        run: |
+          # Heroku rechaza clones parciales, y siempre despliega su rama main
+          git fetch --unshallow
+          git push "https://heroku:$HEROKU_API_KEY@git.heroku.com/$HEROKU_APP.git" HEAD:refs/heads/main
 
       # DEP-25: digitalocean deploy
       - name: Configurar doctl
