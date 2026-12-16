@@ -89,9 +89,13 @@ desarrollo local y está excluido de Git.
 | Método | Ruta                   | Respuesta                                  |
 | ------ | ---------------------- | ------------------------------------------ |
 | `GET`  | `/health`              | Estado, entorno y versión                  |
-| `GET`  | `/api/platforms`       | Catálogo de las ocho plataformas           |
+| `GET`  | `/api/platforms`       | Catálogo, con filtros opcionales           |
 | `GET`  | `/api/platforms/:slug` | Detalle de una plataforma                  |
 | `POST` | `/api/estimate`        | Estimación para plan, proyectos y entornos |
+
+Filtros de `/api/platforms`, que se pueden combinar: `category`, `maxMonthlyUsd`
+(precio de producción), `supportsDocker` y `freeTier`. Por ejemplo:
+`/api/platforms?category=PaaS&freeTier=true`. Un valor inválido devuelve 400.
 
 Ejemplo PowerShell para consultar el catálogo:
 

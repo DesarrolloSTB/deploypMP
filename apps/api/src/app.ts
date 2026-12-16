@@ -1,8 +1,14 @@
 import cors from "@fastify/cors";
 import Fastify from "fastify";
 import type { FastifyError } from "fastify";
-import { estimateMonthlyCost, PLATFORMS } from "@deploypmp/core-data";
+import {
+  estimateMonthlyCost,
+  filterPlatforms,
+  PLATFORMS,
+  PlatformFiltersSchema
+} from "@deploypmp/core-data";
 import type { EstimateInput } from "@deploypmp/core-data";
+import { ZodError } from "zod";
 import { loadConfig } from "./config.js";
 
 const VERSION = "1.0.0";
@@ -20,7 +26,12 @@ export async function buildApp() {
     reply.code(404).send({ error: "Ruta no encontrada.", statusCode: 404 })
   );
 
-  app.setErrorHandler<FastifyError>((error, request, reply) => {
+  app.setErrorHandler<FastifyError | ZodError>((error, request, reply) => {
+    if (error instanceof ZodError) {
+      const message = error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`);
+      return reply.code(400).send({ error: message.join("; "), statusCode: 400 });
+    }
+
     const statusCode = error.statusCode ?? 500;
     if (statusCode < 500) {
       return reply.code(statusCode).send({ error: error.message, statusCode });
@@ -36,7 +47,9 @@ export async function buildApp() {
     version: VERSION
   }));
 
-  app.get("/api/platforms", async () => ({ data: PLATFORMS }));
+  app.get("/api/platforms", async (request) => ({
+    data: filterPlatforms(PlatformFiltersSchema.parse(request.query))
+  }));
 
   app.get<{ Params: { slug: string } }>("/api/platforms/:slug", async (request, reply) => {
     const platform = PLATFORMS.find((entry) => entry.slug === request.params.slug);
