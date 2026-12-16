@@ -1,0 +1,141 @@
+/* App shell: skip link, header, navigation and footer (DEP-68) */
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  transform: translateY(-150%);
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+main:focus { outline: none; }
+
+/* Header */
+.topbar {
+  position: relative;
+  height: 78px;
+  max-width: var(--container-wide);
+  margin: auto;
+  padding: 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.wordmark {
+  font: var(--weight-extrabold) 24px/1 var(--font-display);
+  letter-spacing: -1.5px;
+}
+
+.wordmark span { color: var(--color-primary); }
+
+.main-nav { display: flex; gap: 34px; color: var(--color-text-muted); font-size: var(--text-base); }
+.main-nav a { padding: var(--space-1) 0; }
+.main-nav a:hover { color: var(--color-primary); }
+.main-nav a[aria-current="page"] { color: var(--color-text); font-weight: var(--weight-bold); }
+
+.topbar-cta {
+  color: var(--color-primary);
+  padding: 11px 15px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+
+/* Mobile menu button, hidden on desktop */
+.menu-toggle {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.menu-toggle-icon,
+.menu-toggle-icon::before,
+.menu-toggle-icon::after {
+  display: block;
+  width: 16px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.menu-toggle-icon { position: relative; }
+.menu-toggle-icon::before,
+.menu-toggle-icon::after { content: ""; position: absolute; left: 0; }
+.menu-toggle-icon::before { top: -5px; }
+.menu-toggle-icon::after { top: 5px; }
+
+/* Footer */
+.footer {
+  max-width: var(--container-max);
+  min-height: 84px;
+  margin: auto;
+  padding: var(--space-5) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.footer .wordmark { font-size: 19px; }
+.footer p, .footer a:last-child { margin: 0; color: var(--color-text-subtle); font-size: var(--text-xs); }
+.footer a:last-child { color: var(--color-primary-strong); }
+.footer a:last-child:hover { color: var(--color-primary); }
+
+@media (max-width: 1200px) {
+  .footer { margin-right: var(--space-10); margin-left: var(--space-10); }
+}
+
+@media (max-width: 640px) {
+  .topbar { height: 65px; padding: 0 var(--space-5); }
+  .topbar-cta { padding: 9px 10px; font-size: var(--text-xs); }
+  .menu-toggle { display: inline-flex; }
+
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: var(--space-5);
+    left: var(--space-5);
+    z-index: 50;
+    flex-direction: column;
+    gap: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .main-nav.open { display: flex; }
+  .main-nav a { padding: var(--space-3); border-radius: var(--radius-sm); }
+  .main-nav a[aria-current="page"] { background: var(--color-primary-soft); }
+
+  .footer { align-items: flex-start; flex-direction: column; margin: 0 var(--space-5); padding: var(--space-5) 0; }
+}
+
+/* Very small phones: the CTA does not fit next to the menu button; "Estimador" is in the menu */
+@media (max-width: 480px) {
+  .topbar-cta { display: none; }
+}

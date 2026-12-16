@@ -1,0 +1,17 @@
+name: Deploy QA
+
+on:
+  push:
+    branches: [qa]
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy QA
+    needs: ci
+    uses: ./.github/workflows/deploy-provider.yml
+    with:
+      environment: qa
+    secrets: inherit

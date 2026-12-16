@@ -1,0 +1,71 @@
+# Estrategia de Variables de Entorno (QA y PROD)
+
+Este documento define las variables de entorno de build y runtime para `apps/web` y `apps/api` en todos los proveedores evaluados.
+
+## Principios generales
+
+- **Identidad de entorno**: `NODE_ENV=production` se usa en **todos** los despliegues (QA y PROD); `NODE_ENV=development` es solo para desarrollo local. La distinción entre QA y PROD proviene de la rama (`qa` vs `main`) y del **GitHub Environment** (`qa` vs `production`), nunca de `NODE_ENV`.
+- **Variables de build (`apps/web`)**: `VITE_API_URL` se incrusta en tiempo de compilación por Vite. QA apunta a la API QA y PROD a la API PROD. No almacenar secretos en variables `VITE_*`.
+- **Variables de runtime (`apps/api`)**:
+  - `APP_ENV`: `qa` o `prod` según el despliegue (`local` por defecto). `/health` lo devuelve para comprobar qué entorno respondió.
+  - `HOST`: `0.0.0.0` en todos los entornos desplegados y en local.
+  - `PORT`: nunca se fija en archivos de despliegue; lo inyecta el proveedor (Render, Railway, Heroku, DigitalOcean). Por defecto `3000` en local.
+  - `CORS_ORIGIN`: lista separada por comas con los orígenes permitidos del frontend correspondiente (QA o PROD).
+
+## Matriz Variable × Proveedor × Entorno
+
+### Frontend (`apps/web` — build-time)
+
+| Proveedor                 | Rol                                        | Variable       | QA (`qa`)                                    | PROD (`main`)                             |
+| ------------------------- | ------------------------------------------ | -------------- | -------------------------------------------- | ----------------------------------------- |
+| Vercel                    | Web                                        | `VITE_API_URL` | `https://api-qa.<provider>.example.com`      | `https://api.<provider>.example.com`      |
+| Netlify                   | Web                                        | `VITE_API_URL` | `https://api-qa.<provider>.example.com`      | `https://api.<provider>.example.com`      |
+| AWS Amplify Gen 2         | Web                                        | `VITE_API_URL` | `https://api-qa.<provider>.example.com`      | `https://api.<provider>.example.com`      |
+| Render                    | Web (Static)                               | `VITE_API_URL` | `https://deploymp-api-qa.onrender.com`       | `https://deploymp-api.onrender.com`       |
+| Railway                   | Web                                        | `VITE_API_URL` | `https://deploymp-api-qa.up.railway.app`     | `https://deploymp-api.up.railway.app`     |
+| DigitalOcean App Platform | Web                                        | `VITE_API_URL` | `https://deploymp-api-qa.ondigitalocean.app` | `https://deploymp-api.ondigitalocean.app` |
+| Heroku                    | Web                                        | `VITE_API_URL` | `https://deploymp-api-qa.herokuapp.com`      | `https://deploymp-api.herokuapp.com`      |
+| Supabase                  | BaaS (Auth/DB/Edge, no hospeda `apps/web`) | `VITE_API_URL` | N/A                                          | N/A                                       |
+
+### Backend (`apps/api` — runtime)
+
+| Proveedor                 | Rol                                  | Variable                                     | QA (`qa`)                                | PROD (`main`)                         |
+| ------------------------- | ------------------------------------ | -------------------------------------------- | ---------------------------------------- | ------------------------------------- |
+| Render                    | API                                  | `NODE_ENV`                                   | `production`                             | `production`                          |
+| Render                    | API                                  | `HOST`                                       | `0.0.0.0`                                | `0.0.0.0`                             |
+| Render                    | API                                  | `PORT`                                       | Inyectado por Render                     | Inyectado por Render                  |
+| Render                    | API                                  | `CORS_ORIGIN`                                | `https://deploymp-qa.onrender.com`       | `https://deploymp.onrender.com`       |
+| Railway                   | API                                  | `NODE_ENV`                                   | `production`                             | `production`                          |
+| Railway                   | API                                  | `HOST`                                       | `0.0.0.0`                                | `0.0.0.0`                             |
+| Railway                   | API                                  | `PORT`                                       | Inyectado por Railway                    | Inyectado por Railway                 |
+| Railway                   | API                                  | `CORS_ORIGIN`                                | `https://deploymp-qa.up.railway.app`     | `https://deploymp.up.railway.app`     |
+| Heroku                    | API                                  | `NODE_ENV`                                   | `production`                             | `production`                          |
+| Heroku                    | API                                  | `HOST`                                       | `0.0.0.0`                                | `0.0.0.0`                             |
+| Heroku                    | API                                  | `PORT`                                       | Inyectado por Heroku                     | Inyectado por Heroku                  |
+| Heroku                    | API                                  | `CORS_ORIGIN`                                | `https://deploymp-qa.herokuapp.com`      | `https://deploymp.herokuapp.com`      |
+| DigitalOcean App Platform | API                                  | `NODE_ENV`                                   | `production`                             | `production`                          |
+| DigitalOcean App Platform | API                                  | `HOST`                                       | `0.0.0.0`                                | `0.0.0.0`                             |
+| DigitalOcean App Platform | API                                  | `PORT`                                       | Inyectado por DigitalOcean               | Inyectado por DigitalOcean            |
+| DigitalOcean App Platform | API                                  | `CORS_ORIGIN`                                | `https://deploymp-qa.ondigitalocean.app` | `https://deploymp.ondigitalocean.app` |
+| Vercel                    | Web (no hospeda `apps/api` stateful) | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                   |
+| Netlify                   | Web (no hospeda `apps/api`)          | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                   |
+| AWS Amplify Gen 2         | Web (no hospeda `apps/api`)          | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                   |
+| Supabase                  | BaaS (no hospeda `apps/api` Fastify) | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                   |
+
+## Variables para GitHub Environments (`qa` y `production`) (DEP-90)
+
+Los workflows de despliegue leen las URLs de cada proveedor desde **GitHub Environments** (`qa` para la rama `qa`, `production` para la rama `main`). La carga real de estas variables en Settings → Environments del repositorio la realiza el equipo/usuario antes de activar los despliegues.
+
+| Variable               | Entorno `qa`               | Entorno `production`         | Uso                                                 |
+| ---------------------- | -------------------------- | ---------------------------- | --------------------------------------------------- |
+| `VERCEL_WEB_URL`       | URL pública QA en Vercel   | URL pública PROD en Vercel   | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `NETLIFY_WEB_URL`      | URL pública QA en Netlify  | URL pública PROD en Netlify  | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `AMPLIFY_WEB_URL`      | URL pública QA en Amplify  | URL pública PROD en Amplify  | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `RENDER_API_URL`       | URL API QA en Render       | URL API PROD en Render       | `VITE_API_URL` en build del frontend y healthchecks |
+| `RENDER_WEB_URL`       | URL Web QA en Render       | URL Web PROD en Render       | `CORS_ORIGIN` en Render y smoke tests               |
+| `RAILWAY_API_URL`      | URL API QA en Railway      | URL API PROD en Railway      | `VITE_API_URL` en build del frontend y healthchecks |
+| `RAILWAY_WEB_URL`      | URL Web QA en Railway      | URL Web PROD en Railway      | `CORS_ORIGIN` en Railway y smoke tests              |
+| `HEROKU_API_URL`       | URL API QA en Heroku       | URL API PROD en Heroku       | `VITE_API_URL` en build del frontend y healthchecks |
+| `HEROKU_WEB_URL`       | URL Web QA en Heroku       | URL Web PROD en Heroku       | `CORS_ORIGIN` en Heroku y smoke tests               |
+| `DIGITALOCEAN_API_URL` | URL API QA en DigitalOcean | URL API PROD en DigitalOcean | `VITE_API_URL` en build del frontend y healthchecks |
+| `DIGITALOCEAN_WEB_URL` | URL Web QA en DigitalOcean | URL Web PROD en DigitalOcean | `CORS_ORIGIN` en DigitalOcean y smoke tests         |

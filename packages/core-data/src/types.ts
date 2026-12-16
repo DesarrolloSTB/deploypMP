@@ -1,43 +1,23 @@
-export type PlatformCategory =
-  | "Frontend"
-  | "PaaS"
-  | "Cloud"
-  | "Backend as a Service";
+import type { z } from "zod";
+import type {
+  CostInputSchema,
+  EnvironmentSchema,
+  EstimateInputSchema,
+  PlanTierSchema,
+  PlatformCategorySchema,
+  PlatformFiltersSchema,
+  PlatformPricingSchema,
+  PlatformSchema
+} from "./schemas.js";
 
-export type PlanTier = "hobby" | "production";
-
-export interface PlatformPricing {
-  hobbyMonthlyUsd: number;
-  productionMonthlyUsd: number;
-  model: string;
-  caveat: string;
-  officialUrl: string;
-}
-
-export interface Platform {
-  slug: string;
-  name: string;
-  category: PlatformCategory;
-  tagline: string;
-  philosophy: string;
-  bestFor: string;
-  strengths: string[];
-  tradeoffs: string[];
-  pricing: PlatformPricing;
-  features: {
-    frontend: boolean;
-    backend: boolean;
-    database: boolean;
-    serverless: boolean;
-    freeTier: boolean;
-  };
-}
-
-export interface EstimateInput {
-  tier: PlanTier;
-  projects: number;
-  environments: number;
-}
+export type PlatformCategory = z.infer<typeof PlatformCategorySchema>;
+export type PlanTier = z.infer<typeof PlanTierSchema>;
+export type Environment = z.infer<typeof EnvironmentSchema>;
+export type PlatformPricing = z.infer<typeof PlatformPricingSchema>;
+export type Platform = z.infer<typeof PlatformSchema>;
+export type PlatformFilters = z.infer<typeof PlatformFiltersSchema>;
+export type CostInput = z.infer<typeof CostInputSchema>;
+export type EstimateInput = z.infer<typeof EstimateInputSchema>;
 
 export interface PlatformEstimate {
   slug: string;
@@ -49,4 +29,20 @@ export interface PlatformEstimate {
 export interface EstimateResult extends EstimateInput {
   estimates: PlatformEstimate[];
   assumptions: string[];
+}
+
+export interface EnvironmentCost {
+  environment: Environment;
+  instancesUsd: number;
+  bandwidthUsd: number;
+  buildUsd: number;
+  totalUsd: number;
+}
+
+export interface CostEstimate {
+  platformId: string;
+  currency: "USD";
+  planUsd: number;
+  breakdown: EnvironmentCost[];
+  monthlyTotal: number;
 }

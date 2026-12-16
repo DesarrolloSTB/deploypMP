@@ -5,13 +5,18 @@ on:
     branches: [qa, main]
   pull_request:
     branches: [qa, main]
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validar monorepo
+  ci:
+    name: ci
     runs-on: ubuntu-latest
     steps:
       - name: Obtener código
@@ -26,11 +31,25 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Cachear Turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
-      - name: Revisar tipos
-        run: pnpm typecheck
+      - name: Validar con Turbo
+        run: pnpm turbo run lint typecheck test build
 
-      - name: Construir aplicaciones
-        run: pnpm build
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Construir imagen
+        run: docker build -f infra/docker/Dockerfile .

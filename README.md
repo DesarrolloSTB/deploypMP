@@ -23,9 +23,9 @@ pnpm install
 pnpm dev
 ```
 
-Abre <http://localhost:5173>. La API escucha en <http://localhost:3001>.
+Abre <http://localhost:5173>. La API escucha en <http://localhost:3000>.
 Las variables locales de la API están en `apps/api/.env`; el frontend local
-utiliza `apps/web/.env.development`.
+utiliza `apps/web/.env.local`.
 
 También puedes iniciar cada aplicación por separado desde la raíz:
 
@@ -39,33 +39,32 @@ En otra terminal:
 pnpm --filter web dev
 ```
 
-Si clonas el repositorio, crea la configuración local de la API a partir de la
-plantilla:
+Si clonas el repositorio, crea la configuración local a partir de las
+plantillas:
 
 ```powershell
 Copy-Item apps\api\.env.example apps\api\.env
+Copy-Item apps\web\.env.example apps\web\.env.local
 ```
 
 ## Comandos
 
-| Comando | Descripción |
-| --- | --- |
-| `pnpm dev` | Inicia API y frontend con Turborepo |
+| Comando          | Descripción                               |
+| ---------------- | ----------------------------------------- |
+| `pnpm dev`       | Inicia API y frontend con Turborepo       |
 | `pnpm typecheck` | Comprueba los tipos de todos los paquetes |
-| `pnpm build` | Construye catálogo, API y frontend |
-| `pnpm build:qa` | Construye el frontend con el modo de Vite `qa` |
-| `pnpm start:api` | Inicia la API compilada |
+| `pnpm build`     | Construye catálogo, API y frontend        |
+| `pnpm start:api` | Inicia la API compilada                   |
 
 ## Variables de entorno
 
-| Archivo/variable | Uso |
-| --- | --- |
-| `apps/api/.env` | Configuración local: `HOST`, `PORT` y `CORS_ORIGIN` |
-| `apps/api/.env.example` | Plantilla versionada para crear el archivo local |
-| `VITE_API_URL` | URL pública de la API usada durante el build del frontend |
-| `apps/web/.env.development` | API local `http://localhost:3001` |
-| `apps/web/.env.qa` | URL de ejemplo que debe reemplazarse por la API QA |
-| `apps/web/.env.production` | URL de ejemplo que debe reemplazarse por la API PROD |
+| Archivo/variable        | Uso                                                                        |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `apps/api/.env`         | Configuración local: `NODE_ENV`, `APP_ENV`, `HOST`, `PORT` y `CORS_ORIGIN` |
+| `apps/api/.env.example` | Plantilla versionada para crear el archivo local                           |
+| `apps/web/.env.local`   | API local `http://localhost:3000`                                          |
+| `apps/web/.env.example` | Plantilla versionada para el frontend local                                |
+| `VITE_API_URL`          | URL pública de la API usada durante el build del frontend                  |
 
 En cada proveedor de hosting configura `VITE_API_URL` con la URL real de la API
 antes de construir el frontend. Vite incluye estas variables en los archivos
@@ -78,8 +77,8 @@ desarrollo local y está excluido de Git.
 
 ## QA y producción
 
-- `qa`: rama y entorno de validación; crea el build con `pnpm build:qa`.
-- `main`: rama de producción; crea el build con `pnpm build`.
+- `qa`: rama y entorno de validación; construye con `pnpm build` y `VITE_API_URL` apuntando a la API QA.
+- `main`: rama de producción; construye con `pnpm build` y `VITE_API_URL` apuntando a la API PROD.
 - El workflow `.github/workflows/ci.yml` ejecuta la comprobación de tipos y el
   build en pull requests y pushes a ambas ramas.
 - Configura las URLs de API, dominios, variables y despliegues en cada hosting.
@@ -87,39 +86,53 @@ desarrollo local y está excluido de Git.
 
 ## API
 
-| Método | Ruta | Respuesta |
-| --- | --- | --- |
-| `GET` | `/health` | Estado del servicio |
-| `GET` | `/api/platforms` | Catálogo de las ocho plataformas |
-| `GET` | `/api/platforms/:slug` | Detalle de una plataforma |
-| `POST` | `/api/estimate` | Estimación para plan, proyectos y entornos |
+| Método | Ruta                    | Respuesta                                 |
+| ------ | ----------------------- | ----------------------------------------- |
+| `GET`  | `/health`               | Estado, entorno y versión                 |
+| `GET`  | `/api/platforms`        | Catálogo, con filtros opcionales          |
+| `GET`  | `/api/platforms/:slug`  | Detalle de una plataforma                 |
+| `POST` | `/api/estimate`         | Costo de una plataforma según su uso      |
+| `POST` | `/api/estimate/compare` | Precio de entrada de las ocho plataformas |
+
+Filtros de `/api/platforms`, que se pueden combinar: `category`, `maxMonthlyUsd`
+(precio de producción), `supportsDocker` y `freeTier`. Por ejemplo:
+`/api/platforms?category=PaaS&freeTier=true`. Un valor inválido devuelve 400.
 
 Ejemplo PowerShell para consultar el catálogo:
 
 ```powershell
-Invoke-RestMethod http://localhost:3001/api/platforms
+Invoke-RestMethod http://localhost:3000/api/platforms
 ```
 
 Ejemplo PowerShell para estimar:
 
 ```powershell
 $body = @{
-  tier = "production"
-  projects = 2
-  environments = 2
+  platformId = "render"
+  instances = 1
+  bandwidthGb = 20
+  buildMinutes = 100
+  environments = @("qa", "prod")
 } | ConvertTo-Json
 
 Invoke-RestMethod `
-  -Uri http://localhost:3001/api/estimate `
+  -Uri http://localhost:3000/api/estimate `
   -Method Post `
   -ContentType "application/json" `
   -Body $body
 ```
 
-El estimador multiplica el precio mensual de entrada por proyectos y entornos.
-Es una referencia simplificada, no una cotización: no incluye excedentes, uso,
-impuestos, servicios adicionales ni diferencias regionales. Revisa las páginas
-oficiales enlazadas en el catálogo antes de tomar decisiones de compra.
+El frontend consume estos endpoints con el cliente tipado de
+`apps/web/src/lib/api.ts`. Las rutas y el uso del cliente están en
+[apps/web/README.md](apps/web/README.md).
+
+`/api/estimate` usa el plan de producción. El uso se indica por entorno, y la cuota
+incluida se reparte entre los entornos. Las plataformas serverless cobran un solo plan;
+las demás, cada instancia. `/api/estimate/compare` solo multiplica el precio de entrada
+por proyectos y entornos.
+
+Son referencias, no cotizaciones: no incluyen impuestos, servicios adicionales ni
+diferencias regionales. Revisa las páginas oficiales antes de contratar.
 
 ## Docker
 
@@ -147,7 +160,9 @@ se construye y despliega por separado.
 ```text
 apps/
   api/                 API Fastify y rutas HTTP
-  web/                 Interfaz React + Vite
+  web/                 Interfaz React + Vite (ver apps/web/README.md)
+    src/pages/         Una página por ruta
+    src/lib/           Cliente API tipado
 packages/
   config/              Configuración compartida del monorepo
   core-data/           Tipos, catálogo y estimador compartidos
