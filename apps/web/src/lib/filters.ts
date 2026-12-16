@@ -1,4 +1,5 @@
 import type { PlatformCategory, PlatformFilters } from "@deploypmp/core-data";
+import { readSort, writeSort, type SortState } from "./sort";
 
 /** Categories offered as filter chips, in display order. */
 export const CATEGORIES: PlatformCategory[] = ["Frontend", "PaaS", "Cloud", "Backend as a Service"];
@@ -6,9 +7,10 @@ export const CATEGORIES: PlatformCategory[] = ["Frontend", "PaaS", "Cloud", "Bac
 /** Options of the "Precio máximo" select, in USD per month. */
 export const MAX_PRICE_OPTIONS = [5, 10, 20, 25];
 
-/** Filters kept in the URL: the API filters plus the free-text search. */
+/** State kept in the URL: the API filters, the free-text search and the table sort. */
 export interface UrlFilters extends PlatformFilters {
   q: string;
+  sort?: SortState;
 }
 
 export const EMPTY_FILTERS: UrlFilters = { q: "" };
@@ -36,6 +38,9 @@ export function readFilters(params: URLSearchParams): UrlFilters {
   if (params.get("supportsDocker") === "true") filters.supportsDocker = true;
   if (params.get("freeTier") === "true") filters.freeTier = true;
 
+  const sort = readSort(params);
+  if (sort) filters.sort = sort;
+
   return filters;
 }
 
@@ -49,16 +54,18 @@ export function toApiParams(filters: PlatformFilters): URLSearchParams {
   return params;
 }
 
-/** Builds the URL search params: the API filters plus "q" when there is a search. */
+/** Builds the URL search params: the API filters, "q" when there is a search, and the sort. */
 export function writeFilters(filters: UrlFilters): URLSearchParams {
   const params = toApiParams(filters);
   const q = filters.q.trim() === "" ? "" : filters.q;
   if (q) params.set("q", q);
+  writeSort(params, filters.sort);
   return params;
 }
 
+/** True when a filter or a search is active. The sort alone does not count. */
 export function hasActiveFilters(filters: UrlFilters): boolean {
-  return writeFilters(filters).toString() !== "";
+  return writeFilters({ ...filters, sort: undefined }).toString() !== "";
 }
 
 /** Case-insensitive text search over the descriptive fields of a platform. */
