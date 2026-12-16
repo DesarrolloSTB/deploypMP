@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc --project tsconfig.json",
+    "lint": "eslint .",
     "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests",
     "start": "node dist/index.js"
   },
   "dependencies": {
@@ -16,6 +18,7 @@
     "fastify": "^5.2.1"
   },
   "devDependencies": {
+    "@deploypmp/config": "workspace:*",
     "@types/node": "^22.13.4",
     "tsx": "^4.19.3"
   }

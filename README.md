@@ -48,24 +48,24 @@ Copy-Item apps\api\.env.example apps\api\.env
 
 ## Comandos
 
-| Comando | Descripción |
-| --- | --- |
-| `pnpm dev` | Inicia API y frontend con Turborepo |
-| `pnpm typecheck` | Comprueba los tipos de todos los paquetes |
-| `pnpm build` | Construye catálogo, API y frontend |
-| `pnpm build:qa` | Construye el frontend con el modo de Vite `qa` |
-| `pnpm start:api` | Inicia la API compilada |
+| Comando          | Descripción                                    |
+| ---------------- | ---------------------------------------------- |
+| `pnpm dev`       | Inicia API y frontend con Turborepo            |
+| `pnpm typecheck` | Comprueba los tipos de todos los paquetes      |
+| `pnpm build`     | Construye catálogo, API y frontend             |
+| `pnpm build:qa`  | Construye el frontend con el modo de Vite `qa` |
+| `pnpm start:api` | Inicia la API compilada                        |
 
 ## Variables de entorno
 
-| Archivo/variable | Uso |
-| --- | --- |
-| `apps/api/.env` | Configuración local: `HOST`, `PORT` y `CORS_ORIGIN` |
-| `apps/api/.env.example` | Plantilla versionada para crear el archivo local |
-| `VITE_API_URL` | URL pública de la API usada durante el build del frontend |
-| `apps/web/.env.development` | API local `http://localhost:3001` |
-| `apps/web/.env.qa` | URL de ejemplo que debe reemplazarse por la API QA |
-| `apps/web/.env.production` | URL de ejemplo que debe reemplazarse por la API PROD |
+| Archivo/variable            | Uso                                                       |
+| --------------------------- | --------------------------------------------------------- |
+| `apps/api/.env`             | Configuración local: `HOST`, `PORT` y `CORS_ORIGIN`       |
+| `apps/api/.env.example`     | Plantilla versionada para crear el archivo local          |
+| `VITE_API_URL`              | URL pública de la API usada durante el build del frontend |
+| `apps/web/.env.development` | API local `http://localhost:3001`                         |
+| `apps/web/.env.qa`          | URL de ejemplo que debe reemplazarse por la API QA        |
+| `apps/web/.env.production`  | URL de ejemplo que debe reemplazarse por la API PROD      |
 
 En cada proveedor de hosting configura `VITE_API_URL` con la URL real de la API
 antes de construir el frontend. Vite incluye estas variables en los archivos
@@ -87,12 +87,12 @@ desarrollo local y está excluido de Git.
 
 ## API
 
-| Método | Ruta | Respuesta |
-| --- | --- | --- |
-| `GET` | `/health` | Estado del servicio |
-| `GET` | `/api/platforms` | Catálogo de las ocho plataformas |
-| `GET` | `/api/platforms/:slug` | Detalle de una plataforma |
-| `POST` | `/api/estimate` | Estimación para plan, proyectos y entornos |
+| Método | Ruta                   | Respuesta                                  |
+| ------ | ---------------------- | ------------------------------------------ |
+| `GET`  | `/health`              | Estado del servicio                        |
+| `GET`  | `/api/platforms`       | Catálogo de las ocho plataformas           |
+| `GET`  | `/api/platforms/:slug` | Detalle de una plataforma                  |
+| `POST` | `/api/estimate`        | Estimación para plan, proyectos y entornos |
 
 Ejemplo PowerShell para consultar el catálogo:
 

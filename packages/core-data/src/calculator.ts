@@ -8,11 +8,7 @@ export function estimateMonthlyCost(input: EstimateInput): EstimateResult {
   if (!Number.isInteger(input.projects) || input.projects < 1 || input.projects > 20) {
     throw new RangeError("La cantidad de proyectos debe estar entre 1 y 20.");
   }
-  if (
-    !Number.isInteger(input.environments) ||
-    input.environments < 1 ||
-    input.environments > 3
-  ) {
+  if (!Number.isInteger(input.environments) || input.environments < 1 || input.environments > 3) {
     throw new RangeError("La cantidad de entornos debe estar entre 1 y 3.");
   }
 

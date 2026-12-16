@@ -4,13 +4,13 @@
 
 ## Estructura
 
-| Ruta | Nombre del paquete | Responsabilidad |
-| --- | --- | --- |
-| `apps/web` | `web` | Frontend React + Vite |
-| `apps/api` | `api` | API HTTP con Fastify |
+| Ruta                 | Nombre del paquete     | Responsabilidad                                                  |
+| -------------------- | ---------------------- | ---------------------------------------------------------------- |
+| `apps/web`           | `web`                  | Frontend React + Vite                                            |
+| `apps/api`           | `api`                  | API HTTP con Fastify                                             |
 | `packages/core-data` | `@deploypmp/core-data` | Tipos, catálogo de plataformas y estimador de costos compartidos |
-| `packages/config` | `@deploypmp/config` | Configuración compartida del monorepo |
-| `infra` | — | Infraestructura y Dockerfiles |
+| `packages/config`    | `@deploypmp/config`    | Configuración compartida del monorepo                            |
+| `infra`              | —                      | Infraestructura y Dockerfiles                                    |
 
 ## Regla de dependencias e imports
 
