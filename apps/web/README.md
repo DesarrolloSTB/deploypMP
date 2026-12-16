@@ -86,15 +86,34 @@ Los textos cumplen contraste WCAG AA (4.5:1) sobre su fondo habitual, salvo
 | Cloud | `badge--cloud` (ámbar) | 6.1:1 |
 | Backend as a Service | `badge--baas` (morado) | 6.8:1 |
 
+## Layout y accesibilidad
+
+`src/components/Layout.tsx` es el marco común de todas las páginas (estilos en
+`Layout.css`). `App.tsx` solo pone las rutas dentro de `<Layout>`.
+
+| Parte | Detalle |
+| --- | --- |
+| Skip link | "Saltar al contenido": aparece al pulsar Tab y lleva a `<main id="contenido">` |
+| `<header>` | Logo, navegación principal y botón "Estimar costos" |
+| `<nav aria-label="Navegación principal">` | El enlace de la página actual lleva `aria-current="page"` |
+| Menú móvil | Hasta 640px el nav se abre con el botón "Menú" (`aria-expanded`, `aria-controls`). Se cierra con Escape, al elegir una página o al cambiar de ruta |
+| `<main>` | Solo el contenido de la página. Al cambiar de ruta recibe el foco para que el lector de pantalla anuncie la página nueva |
+| `<footer>` | Fuera de `<main>` |
+| Foco | `:focus-visible` global con `--color-focus` en `index.css` |
+
+Cada página tiene un solo `h1`. La página no debe tener scroll horizontal a
+360px ni a 1280px; la tabla comparativa se desplaza dentro de su caja. Por debajo
+de 480px el botón "Estimar costos" se oculta, porque "Estimador" ya está en el menú.
+
 ## Estructura
 
 ```text
 src/
-  components/   Componentes reutilizables (PlatformCard, Status, CategoryBadge)
+  components/   Layout y componentes reutilizables (PlatformCard, Status, CategoryBadge)
   lib/          Cliente API, ApiError, ayudas de errores y formateadores
   pages/        Una página por ruta
   styles/       Design tokens (tokens.css)
-  App.tsx       Header, footer y rutas
+  App.tsx       Rutas dentro de Layout
   main.tsx      Punto de entrada con BrowserRouter
 ```
 
