@@ -43,7 +43,12 @@ jobs:
       # DEP-28: railway deploy
       - name: Deploy railway
         if: matrix.provider == 'railway'
-        run: echo "railway deploy pendiente (DEP-28)"
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          npm install -g @railway/cli
+          railway up --ci --service api --environment "${{ inputs.environment }}"
+          railway up --ci --service web --environment "${{ inputs.environment }}"
 
       # DEP-30: heroku deploy
       - name: Deploy heroku
