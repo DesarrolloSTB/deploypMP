@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Platform, PlatformCategory } from "@repo/core-data";
+import { CategoryBadge } from "../components/CategoryBadge";
 import { PlatformCard } from "../components/PlatformCard";
 import { ErrorState, LoadingState } from "../components/Status";
 import { canRetry, errorMessage } from "../lib/errors";
@@ -198,7 +199,7 @@ export function HomePage() {
                   {platforms.map((platform) => (
                     <tr key={platform.slug}>
                       <th scope="row">{platform.name}</th>
-                      <td><span className="table-category">{platform.category}</span></td>
+                      <td><CategoryBadge category={platform.category} /></td>
                       <td>{platform.features.frontend ? "Sí" : "—"}</td>
                       <td>{platform.features.backend ? "Sí" : "—"}</td>
                       <td>{platform.features.database ? "Sí" : "—"}</td>

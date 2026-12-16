@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Platform } from "@repo/core-data";
 import { ErrorState, LoadingState } from "../components/Status";
+import { CategoryBadge } from "../components/CategoryBadge";
 import { canRetry, errorMessage } from "../lib/errors";
 import { fetchPlatform } from "../lib/api";
 import { formatUsd } from "../lib/format";
@@ -50,7 +51,7 @@ export function PlatformDetailPage() {
 
       {platform && (
         <article className="detail-card">
-          <span className="eyebrow">{platform.category}</span>
+          <CategoryBadge category={platform.category} />
           <h1 className="detail-title">{platform.name}</h1>
           <p className="card-tagline">{platform.tagline}</p>
           <div className="card-copy">
