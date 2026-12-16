@@ -1,34 +1,50 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import type { Platform, PlatformCategory } from "@deploypmp/core-data";
-import { ComparisonTable } from "../components/ComparisonTable";
+import { Link, useSearchParams } from "react-router-dom";
+import type { Platform } from "@deploypmp/core-data";
+import { ComparisonTable, EMPTY_TABLE_MESSAGE } from "../components/ComparisonTable";
 import { PlatformCard } from "../components/PlatformCard";
+import { PlatformFilters } from "../components/PlatformFilters";
 import { ErrorState, LoadingState } from "../components/Status";
 import { canRetry, errorMessage } from "../lib/errors";
 import { fetchPlatforms } from "../lib/api";
-
-const CATEGORIES: Array<PlatformCategory | "Todas"> = [
-  "Todas",
-  "Frontend",
-  "PaaS",
-  "Cloud",
-  "Backend as a Service"
-];
+import { matchesSearch, readFilters, toApiParams, writeFilters, type UrlFilters } from "../lib/filters";
 
 export function HomePage() {
   const [platforms, setPlatforms] = useState<Platform[]>([]);
   const [loading, setLoading] = useState(true);
   const [platformError, setPlatformError] = useState<unknown>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<PlatformCategory | "Todas">("Todas");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = readFilters(searchParams);
+  // Stable string of the API filters: the effect runs again only when it changes.
+  const apiQuery = toApiParams(filters).toString();
+
+  // The search box keeps its own state so fast typing never loses letters;
+  // the URL gets the text a moment later.
+  const [search, setSearch] = useState(filters.q);
+
+  const updateFilters = (next: UrlFilters) => {
+    setSearch(next.q);
+    setSearchParams(writeFilters(next), { replace: true, preventScrollReset: true });
+  };
+
+  useEffect(() => {
+    if (search === filters.q) return;
+    const timer = window.setTimeout(() => {
+      setSearchParams(
+        (current) => writeFilters({ ...readFilters(current), q: search }),
+        { replace: true, preventScrollReset: true }
+      );
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [search, filters.q, setSearchParams]);
 
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setPlatformError(null);
 
-    fetchPlatforms(controller.signal)
+    fetchPlatforms(readFilters(new URLSearchParams(apiQuery)), controller.signal)
       .then(setPlatforms)
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
@@ -40,23 +56,9 @@ export function HomePage() {
       });
 
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [apiQuery, reloadKey]);
 
-  const normalizedSearch = search.trim().toLocaleLowerCase("es");
-  const visiblePlatforms = platforms.filter((platform) => {
-    const matchesCategory = category === "Todas" || platform.category === category;
-    const searchableText = [
-      platform.name,
-      platform.tagline,
-      platform.bestFor,
-      platform.philosophy,
-      ...platform.strengths,
-      ...platform.tradeoffs
-    ]
-      .join(" ")
-      .toLocaleLowerCase("es");
-    return matchesCategory && searchableText.includes(normalizedSearch);
-  });
+  const visiblePlatforms = platforms.filter((platform) => matchesSearch(platform, search));
 
   return (
     <>
@@ -121,31 +123,13 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="filters">
-          <label className="search-field">
-            <span aria-hidden="true">⌕</span>
-            <span className="sr-only">Buscar plataformas</span>
-            <input
-              type="search"
-              placeholder="Buscar por nombre, uso o característica..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
-          <div className="category-filters" aria-label="Filtrar por categoría">
-            {CATEGORIES.map((item) => (
-              <button
-                className={category === item ? "filter-chip active" : "filter-chip"}
-                key={item}
-                onClick={() => setCategory(item)}
-                type="button"
-                aria-pressed={category === item}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
+        <PlatformFilters
+          filters={{ ...filters, q: search }}
+          onChange={updateFilters}
+          onSearchChange={setSearch}
+          resultCount={visiblePlatforms.length}
+          loading={loading}
+        />
 
         {loading && <LoadingState message="Cargando plataformas..." />}
         {!loading && platformError !== null && (
@@ -156,7 +140,7 @@ export function HomePage() {
           />
         )}
         {!loading && platformError === null && visiblePlatforms.length === 0 && (
-          <p className="notice">No hay plataformas que coincidan con tu búsqueda.</p>
+          <p className="notice">{EMPTY_TABLE_MESSAGE}</p>
         )}
         {platformError === null && visiblePlatforms.length > 0 && (
           <div className="platform-grid">
@@ -179,7 +163,7 @@ export function HomePage() {
               dependen del plan y la región.
             </p>
           </div>
-          {!loading && platformError === null && (
+          {platformError === null && !(loading && platforms.length === 0) && (
             <ComparisonTable platforms={visiblePlatforms} />
           )}
           <p className="table-footnote">

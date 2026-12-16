@@ -105,6 +105,26 @@ en pantallas pequeñas y se puede enfocar con el teclado para desplazarla. En la
 página principal sigue la búsqueda y la categoría elegidas; si no queda ninguna
 plataforma muestra "No hay plataformas que coincidan con tus filtros.".
 
+## Filtros en la URL
+
+Los filtros de la página principal viven en la URL, así un enlace filtrado se
+puede compartir o recargar. `src/components/PlatformFilters.tsx` muestra los
+controles y `src/lib/filters.ts` lee y escribe los parámetros:
+
+| Parámetro | Control | Ejemplo |
+| --- | --- | --- |
+| `category` | Chips de categoría | `?category=PaaS` |
+| `maxMonthlyUsd` | Select "Precio máximo" | `?maxMonthlyUsd=10` |
+| `supportsDocker` | Casilla "Solo con Docker" | `?supportsDocker=true` |
+| `freeTier` | Casilla "Con nivel gratis" | `?freeTier=true` |
+| `q` | Buscador de texto | `?q=postgres` |
+
+Los cuatro primeros se envían a la API (`GET /api/platforms?...`), que devuelve
+la lista filtrada. La búsqueda `q` se aplica en el navegador sobre ese
+resultado. Un valor no válido en la URL (por ejemplo `?category=xyz`) se ignora.
+"Limpiar filtros" vuelve a `/` y un contador con `aria-live` anuncia cuántas
+plataformas quedan.
+
 ## Layout y accesibilidad
 
 `src/components/Layout.tsx` es el marco común de todas las páginas (estilos en
@@ -134,8 +154,8 @@ detalle de plataforma), del layout y de los estados de carga y error están en
 
 ```text
 src/
-  components/   Layout y componentes reutilizables (PlatformCard, ComparisonTable, Status, CategoryBadge)
-  lib/          Cliente API, ApiError, ayudas de errores y formateadores
+  components/   Layout y componentes reutilizables (PlatformCard, PlatformFilters, ComparisonTable, Status, CategoryBadge)
+  lib/          Cliente API, ApiError, filtros de la URL, ayudas de errores y formateadores
   pages/        Una página por ruta
   styles/       Design tokens (tokens.css)
   App.tsx       Rutas dentro de Layout
