@@ -12,14 +12,20 @@
   },
   "dependencies": {
     "@deploypmp/core-data": "workspace:*",
+    "@fastify/aws-lambda": "^6.4.2",
+    "api": "workspace:^",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@aws-amplify/backend": "^1.25.1",
+    "@aws-amplify/backend-cli": "^1.10.1",
     "@deploypmp/config": "workspace:*",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1",
     "typescript": "^5.9.3",
     "vite": "^6.1.0"
   }
