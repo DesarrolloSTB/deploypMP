@@ -24,7 +24,7 @@ Este documento define las variables de entorno de build y runtime para `apps/web
 | Render                    | Web (Static)                               | `VITE_API_URL` | `https://deploypmp-api-qa.onrender.com`      | `https://deploypmp-api-prod.onrender.com` |
 | Railway                   | Web                                        | `VITE_API_URL` | `https://deploymp-api-qa.up.railway.app`     | `https://deploymp-api.up.railway.app`     |
 | DigitalOcean App Platform | Web                                        | `VITE_API_URL` | `https://deploymp-api-qa.ondigitalocean.app` | `https://deploymp-api.ondigitalocean.app` |
-| Heroku                    | Web                                        | `VITE_API_URL` | `https://deploymp-api-qa.herokuapp.com`      | `https://deploymp-api.herokuapp.com`      |
+| Heroku                    | Web (la sirve la API)                      | `VITE_API_URL` | Vacía: misma URL que la API                  | Vacía: misma URL que la API               |
 | Supabase                  | BaaS (Auth/DB/Edge, no hospeda `apps/web`) | `VITE_API_URL` | N/A                                          | N/A                                       |
 
 ### Backend (`apps/api` — runtime)
@@ -42,7 +42,7 @@ Este documento define las variables de entorno de build y runtime para `apps/web
 | Heroku                    | API                                  | `NODE_ENV`                                   | `production`                             | `production`                              |
 | Heroku                    | API                                  | `HOST`                                       | `0.0.0.0`                                | `0.0.0.0`                                 |
 | Heroku                    | API                                  | `PORT`                                       | Inyectado por Heroku                     | Inyectado por Heroku                      |
-| Heroku                    | API                                  | `CORS_ORIGIN`                                | `https://deploymp-qa.herokuapp.com`      | `https://deploymp.herokuapp.com`          |
+| Heroku                    | API                                  | `SERVE_STATIC`                               | `true`: la API entrega también la web    | `true`: la API entrega también la web     |
 | DigitalOcean App Platform | API                                  | `NODE_ENV`                                   | `production`                             | `production`                              |
 | DigitalOcean App Platform | API                                  | `HOST`                                       | `0.0.0.0`                                | `0.0.0.0`                                 |
 | DigitalOcean App Platform | API                                  | `PORT`                                       | Inyectado por DigitalOcean               | Inyectado por DigitalOcean                |
@@ -56,16 +56,27 @@ Este documento define las variables de entorno de build y runtime para `apps/web
 
 Los workflows de despliegue leen las URLs de cada proveedor desde **GitHub Environments** (`qa` para la rama `qa`, `production` para la rama `main`). La carga real de estas variables en Settings → Environments del repositorio la realiza el equipo/usuario antes de activar los despliegues.
 
-| Variable               | Entorno `qa`               | Entorno `production`         | Uso                                                 |
-| ---------------------- | -------------------------- | ---------------------------- | --------------------------------------------------- |
-| `VERCEL_WEB_URL`       | URL pública QA en Vercel   | URL pública PROD en Vercel   | Origen permitido en `CORS_ORIGIN` y smoke tests     |
-| `NETLIFY_WEB_URL`      | URL pública QA en Netlify  | URL pública PROD en Netlify  | Origen permitido en `CORS_ORIGIN` y smoke tests     |
-| `AMPLIFY_WEB_URL`      | URL pública QA en Amplify  | URL pública PROD en Amplify  | Origen permitido en `CORS_ORIGIN` y smoke tests     |
-| `RENDER_API_URL`       | URL API QA en Render       | URL API PROD en Render       | `VITE_API_URL` en build del frontend y healthchecks |
-| `RENDER_WEB_URL`       | URL Web QA en Render       | URL Web PROD en Render       | `CORS_ORIGIN` en Render y smoke tests               |
-| `RAILWAY_API_URL`      | URL API QA en Railway      | URL API PROD en Railway      | `VITE_API_URL` en build del frontend y healthchecks |
-| `RAILWAY_WEB_URL`      | URL Web QA en Railway      | URL Web PROD en Railway      | `CORS_ORIGIN` en Railway y smoke tests              |
-| `HEROKU_API_URL`       | URL API QA en Heroku       | URL API PROD en Heroku       | `VITE_API_URL` en build del frontend y healthchecks |
-| `HEROKU_WEB_URL`       | URL Web QA en Heroku       | URL Web PROD en Heroku       | `CORS_ORIGIN` en Heroku y smoke tests               |
-| `DIGITALOCEAN_API_URL` | URL API QA en DigitalOcean | URL API PROD en DigitalOcean | `VITE_API_URL` en build del frontend y healthchecks |
-| `DIGITALOCEAN_WEB_URL` | URL Web QA en DigitalOcean | URL Web PROD en DigitalOcean | `CORS_ORIGIN` en DigitalOcean y smoke tests         |
+| Variable                            | Entorno `qa`                                    | Entorno `production`                              | Uso                                                 |
+| ----------------------------------- | ----------------------------------------------- | ------------------------------------------------- | --------------------------------------------------- |
+| `VERCEL_WEB_URL`                    | URL pública QA en Vercel                        | URL pública PROD en Vercel                        | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `NETLIFY_WEB_URL`                   | URL pública QA en Netlify                       | URL pública PROD en Netlify                       | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `AMPLIFY_WEB_URL`                   | URL pública QA en Amplify                       | URL pública PROD en Amplify                       | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `RENDER_API_URL`                    | URL API QA en Render                            | URL API PROD en Render                            | `VITE_API_URL` en build del frontend y healthchecks |
+| `RENDER_WEB_URL`                    | URL Web QA en Render                            | URL Web PROD en Render                            | `CORS_ORIGIN` en Render y smoke tests               |
+| `RAILWAY_API_URL`                   | URL API QA en Railway                           | URL API PROD en Railway                           | `VITE_API_URL` en build del frontend y healthchecks |
+| `RAILWAY_WEB_URL`                   | URL Web QA en Railway                           | URL Web PROD en Railway                           | `CORS_ORIGIN` en Railway y smoke tests              |
+| `HEROKU_API_URL`                    | URL API QA en Heroku                            | URL API PROD en Heroku                            | `VITE_API_URL` en build del frontend y healthchecks |
+| `HEROKU_WEB_URL`                    | URL Web QA en Heroku                            | URL Web PROD en Heroku                            | `CORS_ORIGIN` en Heroku y smoke tests               |
+| `HEROKU_APP`                        | Nombre de la app QA                             | Nombre de la app PROD                             | Destino del `git push`                              |
+| `DIGITALOCEAN_API_URL`              | URL API QA en DigitalOcean                      | URL API PROD en DigitalOcean                      | `VITE_API_URL` en build del frontend y healthchecks |
+| `DIGITALOCEAN_WEB_URL`              | URL Web QA en DigitalOcean                      | URL Web PROD en DigitalOcean                      | `CORS_ORIGIN` en DigitalOcean y smoke tests         |
+| `SUPABASE_API_URL`                  | `https://<ref-qa>.supabase.co/functions/v1/api` | `https://<ref-prod>.supabase.co/functions/v1/api` | Build del frontend y smoke tests                    |
+| `SUPABASE_WEB_URL`                  | URL en Netlify de la web QA                     | URL en Netlify de la web PROD                     | `CORS_ORIGIN` de la función y smoke tests           |
+| `SUPABASE_PROJECT_REF`              | Referencia del proyecto QA                      | Referencia del proyecto PROD                      | Despliegue de la función                            |
+| `SUPABASE_NETLIFY_SITE_ID`          | Sitio de Netlify QA                             | Sitio de Netlify PROD                             | Despliegue de la web                                |
+| `VERCEL_API_URL`, `NETLIFY_API_URL` | API que usa su web en QA                        | API que usa su web en PROD                        | Smoke tests                                         |
+
+Secreto de Heroku en cada entorno: `HEROKU_API_KEY`.
+
+Secretos de Supabase en cada entorno: `SUPABASE_ACCESS_TOKEN` y `NETLIFY_AUTH_TOKEN`. En el
+proyecto de Supabase se configuran `APP_ENV` y `CORS_ORIGIN` con `supabase secrets set`.

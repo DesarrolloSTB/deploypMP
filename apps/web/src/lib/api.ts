@@ -1,5 +1,6 @@
-import type { EstimateInput, EstimateResult, Platform } from "@deploypmp/core-data";
+import type { EstimateInput, EstimateResult, Platform, PlatformFilters } from "@deploypmp/core-data";
 import { ApiError } from "./api-error";
+import { toApiParams } from "./filters";
 
 export { ApiError };
 
@@ -50,9 +51,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body.data;
 }
 
-/** GET /api/platforms */
-export function fetchPlatforms(signal?: AbortSignal): Promise<Platform[]> {
-  return request<Platform[]>("/api/platforms", { signal });
+/**
+ * GET /api/platforms
+ * Only the filters with a value are sent, e.g. /api/platforms?category=PaaS&supportsDocker=true
+ */
+export function fetchPlatforms(
+  filters: PlatformFilters = {},
+  signal?: AbortSignal
+): Promise<Platform[]> {
+  const query = toApiParams(filters).toString();
+  return request<Platform[]>(`/api/platforms${query ? `?${query}` : ""}`, { signal });
 }
 
 /** GET /api/platforms/:slug */

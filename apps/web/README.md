@@ -86,6 +86,45 @@ Los textos cumplen contraste WCAG AA (4.5:1) sobre su fondo habitual, salvo
 | Cloud | `badge--cloud` (ámbar) | 6.1:1 |
 | Backend as a Service | `badge--baas` (morado) | 6.8:1 |
 
+## Tabla comparativa
+
+`src/components/ComparisonTable.tsx` (estilos en `ComparisonTable.css`) muestra
+las plataformas en una tabla semántica:
+
+| Columna | Dato |
+| --- | --- |
+| Plataforma | Nombre, enlace a `/platforms/:slug` (`th scope="row"`) |
+| Categoría | `CategoryBadge` con el color de su categoría |
+| Nivel gratis | "Sí" o "No" (`features.freeTier`) |
+| Precio base | `pricing.productionMonthlyUsd` en USD por mes |
+| Docker | "Sí" o "No" (`features.docker`) |
+| Ideal para | `bestFor` |
+
+La tabla tiene `caption` para lectores de pantalla, se desplaza dentro de su caja
+en pantallas pequeñas y se puede enfocar con el teclado para desplazarla. En la
+página principal sigue la búsqueda y la categoría elegidas; si no queda ninguna
+plataforma muestra "No hay plataformas que coincidan con tus filtros.".
+
+## Filtros en la URL
+
+Los filtros de la página principal viven en la URL, así un enlace filtrado se
+puede compartir o recargar. `src/components/PlatformFilters.tsx` muestra los
+controles y `src/lib/filters.ts` lee y escribe los parámetros:
+
+| Parámetro | Control | Ejemplo |
+| --- | --- | --- |
+| `category` | Chips de categoría | `?category=PaaS` |
+| `maxMonthlyUsd` | Select "Precio máximo" | `?maxMonthlyUsd=10` |
+| `supportsDocker` | Casilla "Solo con Docker" | `?supportsDocker=true` |
+| `freeTier` | Casilla "Con nivel gratis" | `?freeTier=true` |
+| `q` | Buscador de texto | `?q=postgres` |
+
+Los cuatro primeros se envían a la API (`GET /api/platforms?...`), que devuelve
+la lista filtrada. La búsqueda `q` se aplica en el navegador sobre ese
+resultado. Un valor no válido en la URL (por ejemplo `?category=xyz`) se ignora.
+"Limpiar filtros" vuelve a `/` y un contador con `aria-live` anuncia cuántas
+plataformas quedan.
+
 ## Layout y accesibilidad
 
 `src/components/Layout.tsx` es el marco común de todas las páginas (estilos en
@@ -105,12 +144,18 @@ Cada página tiene un solo `h1`. La página no debe tener scroll horizontal a
 360px ni a 1280px; la tabla comparativa se desplaza dentro de su caja. Por debajo
 de 480px el botón "Estimar costos" se oculta, porque "Estimador" ya está en el menú.
 
+## Wireframes
+
+Los wireframes de las tres vistas principales (comparativa, estimador y
+detalle de plataforma), del layout y de los estados de carga y error están en
+[`docs/ux/`](../../docs/ux/README.md), a 1280px y 360px.
+
 ## Estructura
 
 ```text
 src/
-  components/   Layout y componentes reutilizables (PlatformCard, Status, CategoryBadge)
-  lib/          Cliente API, ApiError, ayudas de errores y formateadores
+  components/   Layout y componentes reutilizables (PlatformCard, PlatformFilters, ComparisonTable, Status, CategoryBadge)
+  lib/          Cliente API, ApiError, filtros de la URL, ayudas de errores y formateadores
   pages/        Una página por ruta
   styles/       Design tokens (tokens.css)
   App.tsx       Rutas dentro de Layout

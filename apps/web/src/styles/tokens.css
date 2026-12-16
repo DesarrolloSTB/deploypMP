@@ -34,6 +34,7 @@
 
   /* Status */
   --color-success: #64c9a1;
+  --color-success-text: #1d6b4a; /* AA on white, used for "Sí" values (DEP-69) */
   --color-error-bg: #fff7f6;
   --color-error-bg-hover: #ffecea;
   --color-error-border: #ffd1ce;

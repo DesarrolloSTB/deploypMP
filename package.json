@@ -2,6 +2,7 @@
   "name": "deploymp",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Comparativa Multi-Cloud y Multi-PaaS con React, Fastify y Turborepo",
   "packageManager": "pnpm@9.15.4",
   "engines": {
@@ -10,14 +11,18 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
+    "heroku-postbuild": "turbo run build --filter=api --filter=web",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "benchmark": "node scripts/benchmark/run.ts",
     "start:api": "pnpm --filter api start"
   },
   "devDependencies": {
+    "@types/autocannon": "^7.12.7",
+    "autocannon": "^9.0.0",
     "prettier": "^3.10.3",
     "turbo": "^2.11.14",
     "typescript": "^5.9.3",
