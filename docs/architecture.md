@@ -16,6 +16,7 @@
 
 - **`apps` pueden importar `packages`**: las aplicaciones (`web`, `api`) consumen paquetes compartidos mediante dependencias `workspace:*` (por ejemplo, `@deploypmp/core-data`).
 - **`packages` nunca importan `apps`**: ningún paquete dentro de `packages/*` puede importar ni depender de código o paquetes dentro de `apps/*`.
+- **`apps/web/amplify` importa `apps/api`**: la función Gen 2 en `apps/web/amplify` importa `buildApp` desde `api/app` (`app -> app`, permitido por la regla).
 
 ```text
 apps/web  ──┐

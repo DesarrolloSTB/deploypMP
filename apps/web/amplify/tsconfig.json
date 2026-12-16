@@ -1,0 +1,7 @@
+{
+  "extends": "@deploypmp/config/tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["./**/*.ts"]
+}
