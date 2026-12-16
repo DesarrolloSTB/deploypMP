@@ -7,6 +7,7 @@ Este documento define las variables de entorno de build y runtime para `apps/web
 - **Identidad de entorno**: `NODE_ENV=production` se usa en **todos** los despliegues (QA y PROD); `NODE_ENV=development` es solo para desarrollo local. La distinción entre QA y PROD proviene de la rama (`qa` vs `main`) y del **GitHub Environment** (`qa` vs `production`), nunca de `NODE_ENV`.
 - **Variables de build (`apps/web`)**: `VITE_API_URL` se incrusta en tiempo de compilación por Vite. QA apunta a la API QA y PROD a la API PROD. No almacenar secretos en variables `VITE_*`.
 - **Variables de runtime (`apps/api`)**:
+  - `APP_ENV`: `qa` o `prod` según el despliegue (`local` por defecto). `/health` lo devuelve para comprobar qué entorno respondió.
   - `HOST`: `0.0.0.0` en todos los entornos desplegados y en local.
   - `PORT`: nunca se fija en archivos de despliegue; lo inyecta el proveedor (Render, Railway, Heroku, DigitalOcean). Por defecto `3000` en local.
   - `CORS_ORIGIN`: lista separada por comas con los orígenes permitidos del frontend correspondiente (QA o PROD).

@@ -58,13 +58,13 @@ Copy-Item apps\web\.env.example apps\web\.env.local
 
 ## Variables de entorno
 
-| Archivo/variable        | Uso                                                             |
-| ----------------------- | --------------------------------------------------------------- |
-| `apps/api/.env`         | Configuración local: `NODE_ENV`, `HOST`, `PORT` y `CORS_ORIGIN` |
-| `apps/api/.env.example` | Plantilla versionada para crear el archivo local                |
-| `apps/web/.env.local`   | API local `http://localhost:3000`                               |
-| `apps/web/.env.example` | Plantilla versionada para el frontend local                     |
-| `VITE_API_URL`          | URL pública de la API usada durante el build del frontend       |
+| Archivo/variable        | Uso                                                                        |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `apps/api/.env`         | Configuración local: `NODE_ENV`, `APP_ENV`, `HOST`, `PORT` y `CORS_ORIGIN` |
+| `apps/api/.env.example` | Plantilla versionada para crear el archivo local                           |
+| `apps/web/.env.local`   | API local `http://localhost:3000`                                          |
+| `apps/web/.env.example` | Plantilla versionada para el frontend local                                |
+| `VITE_API_URL`          | URL pública de la API usada durante el build del frontend                  |
 
 En cada proveedor de hosting configura `VITE_API_URL` con la URL real de la API
 antes de construir el frontend. Vite incluye estas variables en los archivos
@@ -88,7 +88,7 @@ desarrollo local y está excluido de Git.
 
 | Método | Ruta                   | Respuesta                                  |
 | ------ | ---------------------- | ------------------------------------------ |
-| `GET`  | `/health`              | Estado del servicio                        |
+| `GET`  | `/health`              | Estado, entorno y versión                  |
 | `GET`  | `/api/platforms`       | Catálogo de las ocho plataformas           |
 | `GET`  | `/api/platforms/:slug` | Detalle de una plataforma                  |
 | `POST` | `/api/estimate`        | Estimación para plan, proyectos y entornos |

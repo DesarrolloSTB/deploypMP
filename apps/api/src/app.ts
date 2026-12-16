@@ -4,6 +4,8 @@ import { estimateMonthlyCost, PLATFORMS } from "@deploypmp/core-data";
 import type { EstimateInput } from "@deploypmp/core-data";
 import { loadConfig } from "./config.js";
 
+const VERSION = "1.0.0";
+
 export async function buildApp() {
   const config = loadConfig();
   const app = Fastify({ logger: true });
@@ -15,7 +17,8 @@ export async function buildApp() {
 
   app.get("/health", async () => ({
     status: "ok",
-    service: "deploymp-api"
+    env: config.APP_ENV,
+    version: VERSION
   }));
 
   app.get("/api/platforms", async () => ({ data: PLATFORMS }));

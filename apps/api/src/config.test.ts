@@ -11,6 +11,7 @@ describe("loadConfig", () => {
 
     expect(config).toEqual({
       NODE_ENV: "development",
+      APP_ENV: "local",
       PORT: 3000,
       HOST: "0.0.0.0",
       CORS_ORIGIN: "http://localhost:5173"
