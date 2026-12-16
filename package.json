@@ -10,7 +10,6 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "build:qa": "turbo build:qa",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
