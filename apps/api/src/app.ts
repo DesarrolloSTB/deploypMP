@@ -1,4 +1,6 @@
+import { fileURLToPath } from "node:url";
 import cors from "@fastify/cors";
+import fastifyStatic from "@fastify/static";
 import Fastify from "fastify";
 import type { FastifyError } from "fastify";
 import {
@@ -14,9 +16,10 @@ import { ZodError } from "zod";
 import { loadConfig } from "./config.js";
 
 const VERSION = "1.0.0";
+const WEB_DIST = fileURLToPath(new URL("../../web/dist", import.meta.url));
 const PLATFORM_NOT_FOUND = { error: "Plataforma no encontrada.", statusCode: 404 };
 
-export async function buildApp() {
+export async function buildApp(webRoot = WEB_DIST) {
   const config = loadConfig();
   const app = Fastify({ logger: config.NODE_ENV !== "test" });
   const allowedOrigins = config.CORS_ORIGIN.split(",")
@@ -25,9 +28,18 @@ export async function buildApp() {
 
   await app.register(cors, { origin: allowedOrigins });
 
-  app.setNotFoundHandler((_request, reply) =>
-    reply.code(404).send({ error: "Ruta no encontrada.", statusCode: 404 })
-  );
+  if (config.SERVE_STATIC) {
+    await app.register(fastifyStatic, { root: webRoot });
+  }
+
+  app.setNotFoundHandler((request, reply) => {
+    // The web has its own routes, such as /estimate: React resolves them from index.html.
+    if (config.SERVE_STATIC && request.method === "GET" && !request.url.startsWith("/api/")) {
+      return reply.sendFile("index.html");
+    }
+
+    return reply.code(404).send({ error: "Ruta no encontrada.", statusCode: 404 });
+  });
 
   app.setErrorHandler<FastifyError | ZodError>((error, request, reply) => {
     if (error instanceof ZodError) {
