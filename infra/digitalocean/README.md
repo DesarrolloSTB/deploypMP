@@ -38,3 +38,23 @@ Specs versionados de App Platform (una app por entorno):
 Los despliegues siguientes los hace el workflow:
 `doctl apps update $DO_APP_ID --spec infra/digitalocean/app.qa.yaml` y luego
 `doctl apps create-deployment $DO_APP_ID --wait`.
+
+## App de producción (DEP-99)
+
+1. Crear la app desde el spec, solo la primera vez:
+
+   ```powershell
+   doctl apps create --spec .do/app.yaml --format ID
+   ```
+
+2. Guardar el ID en la variable `DO_APP_ID` del environment `production`.
+3. Copiar la URL pública (`https://deploypmp-prod-<hash>.ondigitalocean.app`) en
+   `DIGITALOCEAN_API_URL` y `DIGITALOCEAN_WEB_URL` del environment `production`,
+   y reemplazar el placeholder `CHANGE_ME` de `VITE_API_URL` en `.do/app.yaml`.
+4. El environment `production` exige aprobación: el deploy desde `main` espera a
+   que un revisor lo apruebe antes de tocar la app.
+5. Verificar: `https://deploypmp-prod-<hash>.ondigitalocean.app/health` devuelve
+   200 y la web renderiza la tabla comparativa.
+
+Los despliegues siguientes los hace el workflow con `.do/app.yaml` en lugar del
+spec de QA.
