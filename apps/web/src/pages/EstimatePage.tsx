@@ -32,7 +32,7 @@ export function EstimatePage() {
     <section className="section estimator-section" id="estimador">
       <div className="estimator-copy">
         <span className="eyebrow">03 / ESTIMADOR</span>
-        <h2>Un punto de partida para tu presupuesto.</h2>
+        <h1>Un punto de partida para tu presupuesto.</h1>
         <p>
           Compara planes de entrada según cantidad de proyectos y entornos. La
           estimación no sustituye una cotización de cada proveedor.
