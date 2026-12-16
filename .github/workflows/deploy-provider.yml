@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: Entorno de GitHub que aporta las variables QA_* o PROD_*
+        description: Entorno de GitHub que aporta las variables y secretos
         required: true
         type: string
 
@@ -14,9 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     env:
-      # shortcut: solo qa y production; ampliar el prefijo si aparecen mas entornos
-      API_URL: "${{ vars[format('{0}_API_URL', inputs.environment == 'production' && 'PROD' || 'QA')] }}"
-      WEB_URL: "${{ vars[format('{0}_WEB_URL', inputs.environment == 'production' && 'PROD' || 'QA')] }}"
+      # Cada proveedor tiene sus URL, por ejemplo RENDER_API_URL y RENDER_WEB_URL
+      API_URL: ${{ vars[format('{0}_API_URL', matrix.provider)] }}
+      WEB_URL: ${{ vars[format('{0}_WEB_URL', matrix.provider)] }}
     strategy:
       fail-fast: false
       matrix:
