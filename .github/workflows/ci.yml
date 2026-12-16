@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [qa, main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -25,6 +29,13 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+
+      - name: Cachear Turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
 
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
