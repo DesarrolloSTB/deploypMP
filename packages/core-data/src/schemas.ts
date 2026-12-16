@@ -44,6 +44,14 @@ export const PlatformSchema = z.object({
   })
 });
 
+// Values arrive as text in the query string: "true", "10".
+export const PlatformFiltersSchema = z.object({
+  category: PlatformCategorySchema.optional(),
+  maxMonthlyUsd: z.coerce.number().nonnegative().optional(),
+  supportsDocker: z.stringbool().optional(),
+  freeTier: z.stringbool().optional()
+});
+
 export const EstimateInputSchema = z.strictObject({
   tier: PlanTierSchema,
   projects: z.int().min(1).max(20),
