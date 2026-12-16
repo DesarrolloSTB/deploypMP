@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-16T20:00:44.491Z",
+  "settings": {
+    "connections": 10,
+    "durationSeconds": 30,
+    "runs": 3
+  },
+  "workload": {
+    "instances": 1,
+    "bandwidthGb": 20,
+    "buildMinutes": 100,
+    "environments": ["qa", "prod"]
+  },
+  "results": [
+    {
+      "slug": "heroku",
+      "coldStartMs": 991,
+      "requests": 4425,
+      "p50Ms": 165,
+      "p95Ms": 337,
+      "errorRate": 0,
+      "deploySeconds": 129,
+      "monthlyUsd": 14
+    }
+  ]
+}
