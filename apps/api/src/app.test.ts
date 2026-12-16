@@ -48,4 +48,39 @@ describe("buildApp", () => {
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({ error: "Error interno del servidor.", statusCode: 500 });
   });
+
+  it("lists the 8 platforms", async () => {
+    const response = await app.inject("/api/platforms");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().data).toHaveLength(8);
+  });
+
+  it("reads the filters from the query string", async () => {
+    const response = await app.inject("/api/platforms?category=PaaS&maxMonthlyUsd=5&freeTier=true");
+
+    expect(response.json().data.map((platform: { slug: string }) => platform.slug)).toEqual([
+      "railway",
+      "digitalocean-app-platform"
+    ]);
+  });
+
+  it.each(["category=FOO", "maxMonthlyUsd=abc", "freeTier=maybe"])(
+    "returns 400 for ?%s",
+    async (query) => {
+      const response = await app.inject(`/api/platforms?${query}`);
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json().error).toContain(query.split("=")[0]);
+    }
+  );
+
+  it("returns one platform, or 404 when it does not exist", async () => {
+    const found = await app.inject("/api/platforms/vercel");
+    const missing = await app.inject("/api/platforms/unknown");
+
+    expect(found.statusCode).toBe(200);
+    expect(found.json().data.slug).toBe("vercel");
+    expect(missing.statusCode).toBe(404);
+  });
 });
