@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "build:qa": "tsc --noEmit && vite build --mode qa",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@deploypmp/core-data": "workspace:*",
