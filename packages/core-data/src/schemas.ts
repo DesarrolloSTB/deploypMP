@@ -1,0 +1,38 @@
+import { z } from "zod";
+
+export const PlatformCategorySchema = z.enum(["Frontend", "PaaS", "Cloud", "Backend as a Service"]);
+
+export const PlanTierSchema = z.enum(["hobby", "production"]);
+
+export const PlatformPricingSchema = z.object({
+  hobbyMonthlyUsd: z.number().nonnegative(),
+  productionMonthlyUsd: z.number().nonnegative(),
+  model: z.string().min(1),
+  caveat: z.string().min(1),
+  officialUrl: z.url()
+});
+
+export const PlatformSchema = z.object({
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  category: PlatformCategorySchema,
+  tagline: z.string().min(1),
+  philosophy: z.string().min(1),
+  bestFor: z.string().min(1),
+  strengths: z.array(z.string().min(1)).min(1),
+  tradeoffs: z.array(z.string().min(1)).min(1),
+  pricing: PlatformPricingSchema,
+  features: z.object({
+    frontend: z.boolean(),
+    backend: z.boolean(),
+    database: z.boolean(),
+    serverless: z.boolean(),
+    freeTier: z.boolean()
+  })
+});
+
+export const EstimateInputSchema = z.strictObject({
+  tier: PlanTierSchema,
+  projects: z.int().min(1).max(20),
+  environments: z.int().min(1).max(3)
+});

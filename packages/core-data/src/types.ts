@@ -1,39 +1,18 @@
-export type PlatformCategory = "Frontend" | "PaaS" | "Cloud" | "Backend as a Service";
+import type { z } from "zod";
+import type {
+  EstimateInputSchema,
+  PlanTierSchema,
+  PlatformCategorySchema,
+  PlatformPricingSchema,
+  PlatformSchema
+} from "./schemas.js";
 
-export type PlanTier = "hobby" | "production";
-
-export interface PlatformPricing {
-  hobbyMonthlyUsd: number;
-  productionMonthlyUsd: number;
-  model: string;
-  caveat: string;
-  officialUrl: string;
-}
-
-export interface Platform {
-  slug: string;
-  name: string;
-  category: PlatformCategory;
-  tagline: string;
-  philosophy: string;
-  bestFor: string;
-  strengths: string[];
-  tradeoffs: string[];
-  pricing: PlatformPricing;
-  features: {
-    frontend: boolean;
-    backend: boolean;
-    database: boolean;
-    serverless: boolean;
-    freeTier: boolean;
-  };
-}
-
-export interface EstimateInput {
-  tier: PlanTier;
-  projects: number;
-  environments: number;
-}
+export type PlatformCategory = z.infer<typeof PlatformCategorySchema>;
+export type PlanTier = z.infer<typeof PlanTierSchema>;
+export type Environment = "qa" | "prod";
+export type PlatformPricing = z.infer<typeof PlatformPricingSchema>;
+export type Platform = z.infer<typeof PlatformSchema>;
+export type EstimateInput = z.infer<typeof EstimateInputSchema>;
 
 export interface PlatformEstimate {
   slug: string;
