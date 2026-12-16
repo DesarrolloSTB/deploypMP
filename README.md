@@ -86,12 +86,13 @@ desarrollo local y está excluido de Git.
 
 ## API
 
-| Método | Ruta                   | Respuesta                                  |
-| ------ | ---------------------- | ------------------------------------------ |
-| `GET`  | `/health`              | Estado, entorno y versión                  |
-| `GET`  | `/api/platforms`       | Catálogo, con filtros opcionales           |
-| `GET`  | `/api/platforms/:slug` | Detalle de una plataforma                  |
-| `POST` | `/api/estimate`        | Estimación para plan, proyectos y entornos |
+| Método | Ruta                    | Respuesta                                 |
+| ------ | ----------------------- | ----------------------------------------- |
+| `GET`  | `/health`               | Estado, entorno y versión                 |
+| `GET`  | `/api/platforms`        | Catálogo, con filtros opcionales          |
+| `GET`  | `/api/platforms/:slug`  | Detalle de una plataforma                 |
+| `POST` | `/api/estimate`         | Costo de una plataforma según su uso      |
+| `POST` | `/api/estimate/compare` | Precio de entrada de las ocho plataformas |
 
 Filtros de `/api/platforms`, que se pueden combinar: `category`, `maxMonthlyUsd`
 (precio de producción), `supportsDocker` y `freeTier`. Por ejemplo:
@@ -107,9 +108,11 @@ Ejemplo PowerShell para estimar:
 
 ```powershell
 $body = @{
-  tier = "production"
-  projects = 2
-  environments = 2
+  platformId = "render"
+  instances = 1
+  bandwidthGb = 20
+  buildMinutes = 100
+  environments = @("qa", "prod")
 } | ConvertTo-Json
 
 Invoke-RestMethod `
@@ -123,10 +126,13 @@ El frontend consume estos endpoints con el cliente tipado de
 `apps/web/src/lib/api.ts`. Las rutas y el uso del cliente están en
 [apps/web/README.md](apps/web/README.md).
 
-El estimador multiplica el precio mensual de entrada por proyectos y entornos.
-Es una referencia simplificada, no una cotización: no incluye excedentes, uso,
-impuestos, servicios adicionales ni diferencias regionales. Revisa las páginas
-oficiales enlazadas en el catálogo antes de tomar decisiones de compra.
+`/api/estimate` usa el plan de producción. El uso se indica por entorno, y la cuota
+incluida se reparte entre los entornos. Las plataformas serverless cobran un solo plan;
+las demás, cada instancia. `/api/estimate/compare` solo multiplica el precio de entrada
+por proyectos y entornos.
+
+Son referencias, no cotizaciones: no incluyen impuestos, servicios adicionales ni
+diferencias regionales. Revisa las páginas oficiales antes de contratar.
 
 ## Docker
 
