@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import type { EstimateResult, PlanTier } from "@repo/core-data";
+import { ErrorState, LoadingState } from "../components/Status";
+import { canRetry, errorMessage } from "../lib/errors";
 import { estimateCost } from "../lib/api";
 import { formatUsd } from "../lib/format";
 
@@ -8,24 +10,23 @@ export function EstimatePage() {
   const [projects, setProjects] = useState(1);
   const [environments, setEnvironments] = useState(1);
   const [estimate, setEstimate] = useState<EstimateResult | null>(null);
-  const [estimateError, setEstimateError] = useState("");
+  const [estimateError, setEstimateError] = useState<unknown>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    setEstimateError("");
+    setEstimateError(null);
 
     estimateCost({ tier, projects, environments }, controller.signal)
       .then(setEstimate)
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setEstimateError(
-            error instanceof Error ? error.message : "No se pudo calcular la estimación."
-          );
+          setEstimateError(error);
         }
       });
 
     return () => controller.abort();
-  }, [tier, projects, environments]);
+  }, [tier, projects, environments, reloadKey]);
 
   return (
     <section className="section estimator-section" id="estimador">
@@ -86,8 +87,14 @@ export function EstimatePage() {
           </div>
           <span className="estimate-badge">USD</span>
         </div>
-        {estimateError && <p className="inline-error" role="alert">{estimateError}</p>}
-        {!estimate && !estimateError && <p className="notice">Calculando...</p>}
+        {estimateError !== null && (
+          <ErrorState
+            title="No se pudo calcular la estimación."
+            message={errorMessage(estimateError)}
+            onRetry={canRetry(estimateError) ? () => setReloadKey((key) => key + 1) : undefined}
+          />
+        )}
+        {!estimate && estimateError === null && <LoadingState message="Calculando..." />}
         {estimate && (
           <>
             <ol className="estimate-list">
