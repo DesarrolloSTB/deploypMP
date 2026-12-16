@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Platform } from "@repo/core-data";
-import { getData } from "../lib/api";
+import { fetchPlatform } from "../lib/api";
 import { formatUsd } from "../lib/format";
 
 export function PlatformDetailPage() {
@@ -16,7 +16,7 @@ export function PlatformDetailPage() {
     setError("");
     setPlatform(null);
 
-    getData<Platform>(`/api/platforms/${encodeURIComponent(id)}`, controller.signal)
+    fetchPlatform(id, controller.signal)
       .then(setPlatform)
       .catch((err: unknown) => {
         if (!controller.signal.aborted) {

@@ -1,24 +1,73 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+import type { EstimateInput, EstimateResult, Platform } from "@repo/core-data";
+import { ApiError } from "./api-error";
 
+export { ApiError };
+
+/** Shape of every API response: { data } on success, { error } on failure. */
 interface ApiResponse<T> {
   data?: T;
   error?: string;
+  message?: string;
 }
 
-export async function getData<T>(
-  path: string,
-  signal?: AbortSignal,
-  init?: RequestInit
-): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, { ...init, signal });
-  const result = (await response.json()) as ApiResponse<T>;
+function getBaseUrl(): string {
+  return (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (init.body !== undefined && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${getBaseUrl()}${path}`, { ...init, headers });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiError(
+      "No se pudo conectar con la API.",
+      0
+    );
+  }
+
+  let body: ApiResponse<T> | null = null;
+  try {
+    body = (await response.json()) as ApiResponse<T>;
+  } catch {
+    body = null;
+  }
 
   if (!response.ok) {
-    throw new Error(result.error ?? `La API respondió con estado ${response.status}.`);
+    const message =
+      body?.message ?? body?.error ?? `La API respondió con estado ${response.status}.`;
+    throw new ApiError(message, response.status);
   }
-  if (result.data === undefined) {
-    throw new Error("La respuesta de la API no contiene datos.");
+  if (body?.data === undefined) {
+    throw new ApiError("La respuesta de la API no contiene datos.", response.status);
   }
 
-  return result.data;
+  return body.data;
+}
+
+/** GET /api/platforms */
+export function fetchPlatforms(signal?: AbortSignal): Promise<Platform[]> {
+  return request<Platform[]>("/api/platforms", { signal });
+}
+
+/** GET /api/platforms/:slug */
+export function fetchPlatform(slug: string, signal?: AbortSignal): Promise<Platform> {
+  return request<Platform>(`/api/platforms/${encodeURIComponent(slug)}`, { signal });
+}
+
+/** POST /api/estimate */
+export function estimateCost(
+  input: EstimateInput,
+  signal?: AbortSignal
+): Promise<EstimateResult> {
+  return request<EstimateResult>("/api/estimate", {
+    method: "POST",
+    body: JSON.stringify(input),
+    signal
+  });
 }

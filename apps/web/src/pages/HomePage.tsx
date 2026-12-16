@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Platform, PlatformCategory } from "@repo/core-data";
 import { PlatformCard } from "../components/PlatformCard";
-import { getData } from "../lib/api";
+import { fetchPlatforms } from "../lib/api";
 import { formatUsd } from "../lib/format";
 
 const CATEGORIES: Array<PlatformCategory | "Todas"> = [
@@ -25,7 +25,7 @@ export function HomePage() {
     setLoading(true);
     setPlatformError("");
 
-    getData<Platform[]>("/api/platforms", controller.signal)
+    fetchPlatforms(controller.signal)
       .then(setPlatforms)
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
