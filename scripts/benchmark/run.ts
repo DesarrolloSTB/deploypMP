@@ -9,6 +9,7 @@ const OUTPUT = new URL("../../docs/benchmark/results.json", import.meta.url);
 
 /** PROD APIs. Add each provider when its URL is live. */
 const TARGETS = [
+  { slug: "heroku", job: "heroku", api: "https://deploypmp-prod-ffc603da7571.herokuapp.com/api" },
   { slug: "render", job: "render", api: "https://deploypmp-api-prod.onrender.com/api" },
   {
     slug: "supabase",

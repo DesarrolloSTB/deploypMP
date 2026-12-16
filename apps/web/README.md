@@ -125,6 +125,61 @@ resultado. Un valor no válido en la URL (por ejemplo `?category=xyz`) se ignora
 "Limpiar filtros" vuelve a `/` y un contador con `aria-live` anuncia cuántas
 plataformas quedan.
 
+## Ordenar la tabla
+
+Los encabezados "Plataforma" y "Precio base" de la tabla comparativa son botones
+que ordenan las filas (`src/lib/sort.ts`):
+
+- Primer clic: orden ascendente. Segundo clic en la misma columna: descendente.
+- El encabezado activo tiene `aria-sort="ascending"` o `"descending"`; el otro,
+  `aria-sort="none"`. La flecha es decorativa (`aria-hidden`).
+- El orden queda en la URL como `?sort=name|price&dir=asc|desc` y se combina con
+  los filtros, por ejemplo `/?category=PaaS&sort=price&dir=asc`.
+- Si dos plataformas tienen el mismo precio, se ordenan por nombre.
+- Sin `sort` en la URL se mantiene el orden que devuelve la API. Un valor no
+  válido se ignora. "Limpiar filtros" no borra el orden.
+
+## Formulario del estimador
+
+La página `/estimate` usa `src/components/EstimateForm.tsx`. Las reglas y los
+textos de error están en `src/lib/estimate-form.ts`.
+
+| Campo | Regla |
+| --- | --- |
+| Plataforma | Obligatoria (lista de `GET /api/platforms`) |
+| Instancias | Número entero de 1 a 20 |
+| Ancho de banda (GB / mes) | Número de 0 a 100000 |
+| Minutos de build / mes | Número de 0 a 100000 |
+| Entornos | Al menos uno: QA o PROD |
+
+- Cada campo tiene su `label`. Si no es válido, lleva `aria-invalid="true"` y el
+  mensaje aparece debajo, unido con `aria-describedby`.
+- Al pulsar "Calcular estimación" con errores no se llama a la API y el foco va
+  al primer campo con error.
+- Si todo es válido se llama a `POST /api/estimate` (`estimatePlatformCost` en
+  `src/lib/api.ts`). El panel muestra el total mensual, el plan base (si lo hay)
+  y el costo de cada entorno.
+- Si la API responde 400, el mensaje se muestra junto al campo que corresponde.
+
+## Tests
+
+Los tests usan Vitest con `jsdom` y Testing Library (`vitest.config.ts`,
+preparación en `src/test/setup.ts`, datos de prueba en `src/test/platforms.ts`):
+
+| Archivo | Qué prueba |
+| --- | --- |
+| `src/lib/sort.test.ts` | Orden por nombre y precio en los dos sentidos, empates, `aria-sort`, lectura de la URL |
+| `src/lib/filters.test.ts` | Lectura y escritura de filtros en la URL, query de la API, valores no válidos, búsqueda |
+| `src/components/ComparisonTable.test.tsx` | Tabla semántica, columnas, enlaces, mensaje vacío, ordenar con clic y teclado |
+| `src/pages/HomePage.test.tsx` | Filtros desde la URL, llamada a la API con el query string, búsqueda, "Limpiar filtros" |
+
+La página principal se prueba con una API falsa (`fetch` simulado), así que no
+hace falta tener la API en marcha.
+
+```powershell
+pnpm --filter web test
+```
+
 ## Layout y accesibilidad
 
 `src/components/Layout.tsx` es el marco común de todas las páginas (estilos en
@@ -154,10 +209,11 @@ detalle de plataforma), del layout y de los estados de carga y error están en
 
 ```text
 src/
-  components/   Layout y componentes reutilizables (PlatformCard, PlatformFilters, ComparisonTable, Status, CategoryBadge)
-  lib/          Cliente API, ApiError, filtros de la URL, ayudas de errores y formateadores
+  components/   Layout y componentes reutilizables (PlatformCard, PlatformFilters, ComparisonTable, EstimateForm, Status, CategoryBadge)
+  lib/          Cliente API, ApiError, filtros y orden de la URL, reglas del estimador, ayudas de errores y formateadores
   pages/        Una página por ruta
   styles/       Design tokens (tokens.css)
+  test/         Preparación de Vitest y datos de prueba
   App.tsx       Rutas dentro de Layout
   main.tsx      Punto de entrada con BrowserRouter
 ```
@@ -167,4 +223,5 @@ src/
 ```powershell
 pnpm --filter web dev
 pnpm --filter web build
+pnpm --filter web test
 ```
