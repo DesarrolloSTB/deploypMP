@@ -1,5 +1,5 @@
 {
-  "name": "@repo/web",
+  "name": "web",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,10 +7,10 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "build:qa": "tsc --noEmit && vite build --mode qa",
-    "check-types": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@repo/core-data": "workspace:*",
+    "@deploypmp/core-data": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

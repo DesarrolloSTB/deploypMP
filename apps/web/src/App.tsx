@@ -4,7 +4,7 @@ import type {
   Platform,
   PlatformCategory,
   PlanTier
-} from "@repo/core-data";
+} from "@deploypmp/core-data";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 const CATEGORIES: Array<PlatformCategory | "Todas"> = [

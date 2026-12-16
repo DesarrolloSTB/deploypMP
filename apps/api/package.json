@@ -1,17 +1,17 @@
 {
-  "name": "@repo/api",
+  "name": "api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc --project tsconfig.json",
-    "check-types": "tsc --project tsconfig.json --noEmit",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
     "start": "node dist/index.js"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.2",
-    "@repo/core-data": "workspace:*",
+    "@deploypmp/core-data": "workspace:*",
     "dotenv": "^16.4.7",
     "fastify": "^5.2.1"
   },

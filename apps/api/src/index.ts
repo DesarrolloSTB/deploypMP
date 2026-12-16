@@ -1,8 +1,8 @@
 import cors from "@fastify/cors";
 import Fastify from "fastify";
 import "dotenv/config";
-import { estimateMonthlyCost, PLATFORMS } from "@repo/core-data";
-import type { EstimateInput } from "@repo/core-data";
+import { estimateMonthlyCost, PLATFORMS } from "@deploypmp/core-data";
+import type { EstimateInput } from "@deploypmp/core-data";
 
 const app = Fastify({ logger: true });
 const allowedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")

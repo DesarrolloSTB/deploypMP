@@ -11,8 +11,10 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "build:qa": "turbo build:qa",
-    "check-types": "turbo check-types",
-    "start:api": "pnpm --filter @repo/api start"
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "start:api": "pnpm --filter api start"
   },
   "devDependencies": {
     "turbo": "^2.11.14",
