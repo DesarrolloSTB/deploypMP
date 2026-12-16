@@ -2,6 +2,14 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "./app.js";
 
+const estimate = {
+  platformId: "render",
+  instances: 1,
+  bandwidthGb: 0,
+  buildMinutes: 0,
+  environments: ["qa", "prod"]
+};
+
 describe("buildApp", () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
 
@@ -82,5 +90,39 @@ describe("buildApp", () => {
     expect(found.statusCode).toBe(200);
     expect(found.json().data.slug).toBe("vercel");
     expect(missing.statusCode).toBe(404);
+  });
+
+  it("estimates the cost of one platform per environment", async () => {
+    const response = await app.inject({ method: "POST", url: "/api/estimate", body: estimate });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().data).toMatchObject({
+      platformId: "render",
+      currency: "USD",
+      monthlyTotal: 14
+    });
+    expect(response.json().data.breakdown).toHaveLength(2);
+  });
+
+  it.each([
+    [400, "negative usage", { ...estimate, bandwidthGb: -1 }],
+    [400, "a repeated environment", { ...estimate, environments: ["qa", "qa"] }],
+    [400, "an empty body", undefined],
+    [404, "an unknown platform", { ...estimate, platformId: "unknown" }]
+  ])("returns %i for %s", async (statusCode, _case, body) => {
+    const response = await app.inject({ method: "POST", url: "/api/estimate", body });
+
+    expect(response.statusCode).toBe(statusCode);
+  });
+
+  it("compares the entry price of the 8 platforms", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/estimate/compare",
+      body: { tier: "production", projects: 1, environments: 1 }
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().data.estimates).toHaveLength(8);
   });
 });

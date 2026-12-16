@@ -60,12 +60,12 @@ export function fetchPlatform(slug: string, signal?: AbortSignal): Promise<Platf
   return request<Platform>(`/api/platforms/${encodeURIComponent(slug)}`, { signal });
 }
 
-/** POST /api/estimate */
+/** POST /api/estimate/compare */
 export function estimateCost(
   input: EstimateInput,
   signal?: AbortSignal
 ): Promise<EstimateResult> {
-  return request<EstimateResult>("/api/estimate", {
+  return request<EstimateResult>("/api/estimate/compare", {
     method: "POST",
     body: JSON.stringify(input),
     signal
