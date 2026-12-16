@@ -139,6 +139,28 @@ que ordenan las filas (`src/lib/sort.ts`):
 - Sin `sort` en la URL se mantiene el orden que devuelve la API. Un valor no
   válido se ignora. "Limpiar filtros" no borra el orden.
 
+## Formulario del estimador
+
+La página `/estimate` usa `src/components/EstimateForm.tsx`. Las reglas y los
+textos de error están en `src/lib/estimate-form.ts`.
+
+| Campo | Regla |
+| --- | --- |
+| Plataforma | Obligatoria (lista de `GET /api/platforms`) |
+| Instancias | Número entero de 1 a 20 |
+| Ancho de banda (GB / mes) | Número de 0 a 100000 |
+| Minutos de build / mes | Número de 0 a 100000 |
+| Entornos | Al menos uno: QA o PROD |
+
+- Cada campo tiene su `label`. Si no es válido, lleva `aria-invalid="true"` y el
+  mensaje aparece debajo, unido con `aria-describedby`.
+- Al pulsar "Calcular estimación" con errores no se llama a la API y el foco va
+  al primer campo con error.
+- Si todo es válido se llama a `POST /api/estimate` (`estimatePlatformCost` en
+  `src/lib/api.ts`). El panel muestra el total mensual, el plan base (si lo hay)
+  y el costo de cada entorno.
+- Si la API responde 400, el mensaje se muestra junto al campo que corresponde.
+
 ## Tests
 
 Los tests usan Vitest con `jsdom` y Testing Library (`vitest.config.ts`,
@@ -187,8 +209,8 @@ detalle de plataforma), del layout y de los estados de carga y error están en
 
 ```text
 src/
-  components/   Layout y componentes reutilizables (PlatformCard, PlatformFilters, ComparisonTable, Status, CategoryBadge)
-  lib/          Cliente API, ApiError, filtros y orden de la URL, ayudas de errores y formateadores
+  components/   Layout y componentes reutilizables (PlatformCard, PlatformFilters, ComparisonTable, EstimateForm, Status, CategoryBadge)
+  lib/          Cliente API, ApiError, filtros y orden de la URL, reglas del estimador, ayudas de errores y formateadores
   pages/        Una página por ruta
   styles/       Design tokens (tokens.css)
   test/         Preparación de Vitest y datos de prueba
