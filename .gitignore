@@ -7,12 +7,7 @@ coverage/
 .DS_Store
 *.log
 
-# Local API settings can contain deployment-specific values.
-apps/api/.env
-apps/api/.env.*
-!apps/api/.env.example
-
-# Vite environment files contain public URLs, not secrets.
-!.env.development
-!.env.qa
-!.env.production
+# Environment files can contain deployment-specific values or secrets.
+.env
+.env.*
+!.env.example
