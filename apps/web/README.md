@@ -40,12 +40,31 @@ try {
 }
 ```
 
+## Estados de carga y error
+
+Las páginas muestran el estado de cada petición con los componentes de
+`src/components/Status.tsx` (estilos en `Status.css`):
+
+| Componente | Cuándo se usa |
+| --- | --- |
+| `LoadingState` | Mientras la petición está pendiente. Spinner y texto, con `role="status"` |
+| `ErrorState` | Cuando la petición falla. Título, mensaje y botón "Reintentar" opcional, con `role="alert"` |
+
+`src/lib/errors.ts` tiene dos ayudas:
+
+- `errorMessage(error)`: devuelve un texto legible para cualquier error.
+- `canRetry(error)`: `true` si la API no respondió (`status` 0) o falló con 5xx.
+  En un 404 o 400 devuelve `false`, porque reintentar no cambia el resultado.
+
+"Reintentar" vuelve a pedir los datos sin recargar la página. El spinner no se
+anima si el sistema tiene activado "reducir movimiento".
+
 ## Estructura
 
 ```text
 src/
-  components/   Componentes reutilizables (PlatformCard)
-  lib/          Cliente API, ApiError y formateadores
+  components/   Componentes reutilizables (PlatformCard, Status)
+  lib/          Cliente API, ApiError, ayudas de errores y formateadores
   pages/        Una página por ruta
   App.tsx       Header, footer y rutas
   main.tsx      Punto de entrada con BrowserRouter
