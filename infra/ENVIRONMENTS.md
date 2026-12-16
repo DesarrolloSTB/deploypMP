@@ -50,3 +50,21 @@ Este documento define las variables de entorno de build y runtime para `apps/web
 | Netlify                   | Web (no hospeda `apps/api`)          | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                   |
 | AWS Amplify Gen 2         | Web (no hospeda `apps/api`)          | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                   |
 | Supabase                  | BaaS (no hospeda `apps/api` Fastify) | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                   |
+
+## Variables para GitHub Environments (`qa` y `production`) (DEP-90)
+
+Los workflows de despliegue leen las URLs de cada proveedor desde **GitHub Environments** (`qa` para la rama `qa`, `production` para la rama `main`). La carga real de estas variables en Settings → Environments del repositorio la realiza el equipo/usuario antes de activar los despliegues.
+
+| Variable               | Entorno `qa`               | Entorno `production`         | Uso                                                 |
+| ---------------------- | -------------------------- | ---------------------------- | --------------------------------------------------- |
+| `VERCEL_WEB_URL`       | URL pública QA en Vercel   | URL pública PROD en Vercel   | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `NETLIFY_WEB_URL`      | URL pública QA en Netlify  | URL pública PROD en Netlify  | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `AMPLIFY_WEB_URL`      | URL pública QA en Amplify  | URL pública PROD en Amplify  | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `RENDER_API_URL`       | URL API QA en Render       | URL API PROD en Render       | `VITE_API_URL` en build del frontend y healthchecks |
+| `RENDER_WEB_URL`       | URL Web QA en Render       | URL Web PROD en Render       | `CORS_ORIGIN` en Render y smoke tests               |
+| `RAILWAY_API_URL`      | URL API QA en Railway      | URL API PROD en Railway      | `VITE_API_URL` en build del frontend y healthchecks |
+| `RAILWAY_WEB_URL`      | URL Web QA en Railway      | URL Web PROD en Railway      | `CORS_ORIGIN` en Railway y smoke tests              |
+| `HEROKU_API_URL`       | URL API QA en Heroku       | URL API PROD en Heroku       | `VITE_API_URL` en build del frontend y healthchecks |
+| `HEROKU_WEB_URL`       | URL Web QA en Heroku       | URL Web PROD en Heroku       | `CORS_ORIGIN` en Heroku y smoke tests               |
+| `DIGITALOCEAN_API_URL` | URL API QA en DigitalOcean | URL API PROD en DigitalOcean | `VITE_API_URL` en build del frontend y healthchecks |
+| `DIGITALOCEAN_WEB_URL` | URL Web QA en DigitalOcean | URL Web PROD en DigitalOcean | `CORS_ORIGIN` en DigitalOcean y smoke tests         |
