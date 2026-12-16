@@ -28,3 +28,6 @@ jobs:
 
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
+
+      - name: Validar con Turbo
+        run: pnpm turbo run lint typecheck test build
