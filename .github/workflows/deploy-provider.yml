@@ -1,0 +1,77 @@
+name: Deploy provider
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Entorno de GitHub que aporta las variables QA_* o PROD_*
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    name: ${{ matrix.provider }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      # shortcut: solo qa y production; ampliar el prefijo si aparecen mas entornos
+      API_URL: "${{ vars[format('{0}_API_URL', inputs.environment == 'production' && 'PROD' || 'QA')] }}"
+      WEB_URL: "${{ vars[format('{0}_WEB_URL', inputs.environment == 'production' && 'PROD' || 'QA')] }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [vercel, netlify, render, railway, heroku, digitalocean, amplify, supabase]
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      # DEP-26: vercel deploy
+      - name: Deploy vercel
+        if: matrix.provider == 'vercel'
+        run: echo "vercel deploy pendiente (DEP-26)"
+
+      # DEP-29: netlify deploy
+      - name: Deploy netlify
+        if: matrix.provider == 'netlify'
+        run: echo "netlify deploy pendiente (DEP-29)"
+
+      # DEP-124: render deploy
+      - name: Deploy render
+        if: matrix.provider == 'render'
+        run: echo "render deploy pendiente (DEP-124)"
+
+      # DEP-28: railway deploy
+      - name: Deploy railway
+        if: matrix.provider == 'railway'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          npm install -g @railway/cli
+          railway up --ci --service api --environment "${{ inputs.environment }}"
+          railway up --ci --service web --environment "${{ inputs.environment }}"
+
+      # DEP-30: heroku deploy
+      - name: Deploy heroku
+        if: matrix.provider == 'heroku'
+        run: echo "heroku deploy pendiente (DEP-30)"
+
+      # DEP-25: digitalocean deploy
+      - name: Deploy digitalocean
+        if: matrix.provider == 'digitalocean'
+        run: echo "digitalocean deploy pendiente (DEP-25)"
+
+      # DEP-32: amplify deploy (solo smoke: Amplify despliega desde Git)
+      - name: Deploy amplify
+        if: matrix.provider == 'amplify'
+        run: echo "amplify despliega desde Git; solo smoke tests (DEP-32)"
+
+      # DEP-27: supabase deploy
+      - name: Deploy supabase
+        if: matrix.provider == 'supabase'
+        run: echo "supabase deploy pendiente (DEP-27)"
+
+      - name: Smoke API
+        run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "$API_URL/health"
+
+      - name: Smoke web
+        run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "$WEB_URL"

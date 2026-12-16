@@ -1,5 +1,5 @@
 {
-  "name": "@repo/web",
+  "name": "web",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,19 +7,22 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "build:qa": "tsc --noEmit && vite build --mode qa",
-    "check-types": "tsc --noEmit"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@repo/core-data": "workspace:*",
+    "@deploypmp/core-data": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@deploypmp/config": "workspace:*",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^7.0.2",
+    "typescript": "^5.9.3",
     "vite": "^6.1.0"
   }
 }

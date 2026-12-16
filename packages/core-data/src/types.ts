@@ -1,8 +1,4 @@
-export type PlatformCategory =
-  | "Frontend"
-  | "PaaS"
-  | "Cloud"
-  | "Backend as a Service";
+export type PlatformCategory = "Frontend" | "PaaS" | "Cloud" | "Backend as a Service";
 
 export type PlanTier = "hobby" | "production";
 

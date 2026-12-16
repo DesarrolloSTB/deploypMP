@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import type { Platform, PlatformCategory } from "@repo/core-data";
+import type { Platform, PlatformCategory } from "@deploypmp/core-data";
 import { CategoryBadge } from "../components/CategoryBadge";
 import { PlatformCard } from "../components/PlatformCard";
 import { ErrorState, LoadingState } from "../components/Status";

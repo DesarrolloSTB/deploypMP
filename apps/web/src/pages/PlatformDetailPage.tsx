@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import type { Platform } from "@repo/core-data";
+import type { Platform } from "@deploypmp/core-data";
 import { ErrorState, LoadingState } from "../components/Status";
 import { CategoryBadge } from "../components/CategoryBadge";
 import { canRetry, errorMessage } from "../lib/errors";

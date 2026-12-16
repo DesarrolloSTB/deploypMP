@@ -5,13 +5,13 @@ DigitalOcean App Platform, AWS Amplify Gen 2 y Supabase.
 
 La aplicación presenta filosofía, casos de uso, capacidades y referencias de
 precio. El frontend React consume una API Fastify; ambas aplicaciones comparten
-el catálogo y el cálculo de costos mediante `@repo/core-data`.
+el catálogo y el cálculo de costos mediante `@deploypmp/core-data`.
 
 ## Requisitos
 
-- Node.js 20 o posterior
+- Node.js 22 o posterior
 - Corepack habilitado (incluido con Node.js)
-- pnpm 12.29.0, fijado en `package.json`
+- pnpm 9.15.4, fijado en `package.json`
 
 ## Inicio local en Windows PowerShell
 
@@ -30,13 +30,13 @@ utiliza `apps/web/.env.development`.
 También puedes iniciar cada aplicación por separado desde la raíz:
 
 ```powershell
-pnpm --filter @repo/api dev
+pnpm --filter api dev
 ```
 
 En otra terminal:
 
 ```powershell
-pnpm --filter @repo/web dev
+pnpm --filter web dev
 ```
 
 Si clonas el repositorio, crea la configuración local de la API a partir de la
@@ -48,24 +48,24 @@ Copy-Item apps\api\.env.example apps\api\.env
 
 ## Comandos
 
-| Comando | Descripción |
-| --- | --- |
-| `pnpm dev` | Inicia API y frontend con Turborepo |
-| `pnpm check-types` | Comprueba los tipos de todos los paquetes |
-| `pnpm build` | Construye catálogo, API y frontend |
-| `pnpm build:qa` | Construye el frontend con el modo de Vite `qa` |
-| `pnpm start:api` | Inicia la API compilada |
+| Comando          | Descripción                                    |
+| ---------------- | ---------------------------------------------- |
+| `pnpm dev`       | Inicia API y frontend con Turborepo            |
+| `pnpm typecheck` | Comprueba los tipos de todos los paquetes      |
+| `pnpm build`     | Construye catálogo, API y frontend             |
+| `pnpm build:qa`  | Construye el frontend con el modo de Vite `qa` |
+| `pnpm start:api` | Inicia la API compilada                        |
 
 ## Variables de entorno
 
-| Archivo/variable | Uso |
-| --- | --- |
-| `apps/api/.env` | Configuración local: `HOST`, `PORT` y `CORS_ORIGIN` |
-| `apps/api/.env.example` | Plantilla versionada para crear el archivo local |
-| `VITE_API_URL` | URL pública de la API usada durante el build del frontend |
-| `apps/web/.env.development` | API local `http://localhost:3001` |
-| `apps/web/.env.qa` | URL de ejemplo que debe reemplazarse por la API QA |
-| `apps/web/.env.production` | URL de ejemplo que debe reemplazarse por la API PROD |
+| Archivo/variable            | Uso                                                       |
+| --------------------------- | --------------------------------------------------------- |
+| `apps/api/.env`             | Configuración local: `HOST`, `PORT` y `CORS_ORIGIN`       |
+| `apps/api/.env.example`     | Plantilla versionada para crear el archivo local          |
+| `VITE_API_URL`              | URL pública de la API usada durante el build del frontend |
+| `apps/web/.env.development` | API local `http://localhost:3001`                         |
+| `apps/web/.env.qa`          | URL de ejemplo que debe reemplazarse por la API QA        |
+| `apps/web/.env.production`  | URL de ejemplo que debe reemplazarse por la API PROD      |
 
 En cada proveedor de hosting configura `VITE_API_URL` con la URL real de la API
 antes de construir el frontend. Vite incluye estas variables en los archivos
@@ -87,12 +87,12 @@ desarrollo local y está excluido de Git.
 
 ## API
 
-| Método | Ruta | Respuesta |
-| --- | --- | --- |
-| `GET` | `/health` | Estado del servicio |
-| `GET` | `/api/platforms` | Catálogo de las ocho plataformas |
-| `GET` | `/api/platforms/:slug` | Detalle de una plataforma |
-| `POST` | `/api/estimate` | Estimación para plan, proyectos y entornos |
+| Método | Ruta                   | Respuesta                                  |
+| ------ | ---------------------- | ------------------------------------------ |
+| `GET`  | `/health`              | Estado del servicio                        |
+| `GET`  | `/api/platforms`       | Catálogo de las ocho plataformas           |
+| `GET`  | `/api/platforms/:slug` | Detalle de una plataforma                  |
+| `POST` | `/api/estimate`        | Estimación para plan, proyectos y entornos |
 
 Ejemplo PowerShell para consultar el catálogo:
 
@@ -147,6 +147,7 @@ apps/
     src/pages/         Una página por ruta
     src/lib/           Cliente API tipado
 packages/
+  config/              Configuración compartida del monorepo
   core-data/           Tipos, catálogo y estimador compartidos
 infra/docker/          Imagen de producción de la API
 .github/workflows/     Validación CI para QA y PROD

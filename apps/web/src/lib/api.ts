@@ -1,4 +1,4 @@
-import type { EstimateInput, EstimateResult, Platform } from "@repo/core-data";
+import type { EstimateInput, EstimateResult, Platform } from "@deploypmp/core-data";
 import { ApiError } from "./api-error";
 
 export { ApiError };
@@ -31,7 +31,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     );
   }
 
-  let body: ApiResponse<T> | null = null;
+  let body: ApiResponse<T> | null;
   try {
     body = (await response.json()) as ApiResponse<T>;
   } catch {

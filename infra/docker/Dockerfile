@@ -10,8 +10,8 @@ RUN pnpm install --frozen-lockfile
 
 COPY apps/api apps/api
 COPY packages/core-data packages/core-data
-RUN pnpm --filter @repo/api build
-RUN pnpm install --prod --filter @repo/api... --frozen-lockfile
+RUN pnpm --filter api build
+RUN pnpm install --prod --filter api... --frozen-lockfile
 
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production

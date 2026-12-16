@@ -1,4 +1,4 @@
-# @repo/web
+# web
 
 Frontend de deployMP: React 19 + Vite + TypeScript, con rutas de `react-router-dom`.
 
@@ -23,7 +23,7 @@ no hay hosts escritos a mano.
 | `fetchPlatform(slug, signal?)` | `GET /api/platforms/:slug` | `Platform` |
 | `estimateCost(input, signal?)` | `POST /api/estimate` | `EstimateResult` |
 
-Los tipos vienen de `@repo/core-data`. Si la API responde con error, la función
+Los tipos vienen de `@deploypmp/core-data`. Si la API responde con error, la función
 lanza un `ApiError` (`src/lib/api-error.ts`) con el mensaje de la API y el
 `status` HTTP. Si la API no responde, `status` es `0` y el mensaje es
 "No se pudo conectar con la API.".
@@ -101,6 +101,6 @@ src/
 ## Comandos
 
 ```powershell
-pnpm --filter @repo/web dev
-pnpm --filter @repo/web build
+pnpm --filter web dev
+pnpm --filter web build
 ```

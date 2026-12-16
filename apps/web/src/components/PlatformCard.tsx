@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { Platform } from "@repo/core-data";
+import type { Platform } from "@deploypmp/core-data";
 import { formatUsd } from "../lib/format";
 import { CategoryBadge } from "./CategoryBadge";
 

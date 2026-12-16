@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { EstimateResult, PlanTier } from "@repo/core-data";
+import type { EstimateResult, PlanTier } from "@deploypmp/core-data";
 import { ErrorState, LoadingState } from "../components/Status";
 import { canRetry, errorMessage } from "../lib/errors";
 import { estimateCost } from "../lib/api";

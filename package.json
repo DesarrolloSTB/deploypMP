@@ -3,19 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "description": "Comparativa Multi-Cloud y Multi-PaaS con React, Fastify y Turborepo",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@9.15.4",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
     "build:qa": "turbo build:qa",
-    "check-types": "turbo check-types",
-    "start:api": "pnpm --filter @repo/api start"
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "start:api": "pnpm --filter api start"
   },
   "devDependencies": {
+    "prettier": "^3.10.3",
     "turbo": "^2.11.14",
-    "typescript": "^7.0.2"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

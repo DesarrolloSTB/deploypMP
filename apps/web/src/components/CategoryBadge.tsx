@@ -1,4 +1,4 @@
-import type { PlatformCategory } from "@repo/core-data";
+import type { PlatformCategory } from "@deploypmp/core-data";
 import "./CategoryBadge.css";
 
 const CATEGORY_CLASS: Record<PlatformCategory, string> = {
