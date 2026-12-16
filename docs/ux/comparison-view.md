@@ -38,10 +38,10 @@ Goal: help the user understand the 8 platforms and compare them quickly.
 | 02 / COMPARATIVA                                                         |
 | <h2> Capacidades de un vistazo.                                          |
 | +----------------------------------------------------------------------+ |
-| | Plataforma | Tipo      | Frontend | Backend | BD | Serverless | ...  | |
-| |------------|-----------|----------|---------|----|------------|------| |
-| | Vercel     | (Frontend)| Si       | Si      | -  | Si         | ...  | |
-| | Render     | (PaaS)    | Si       | Si      | Si | -          | ...  | |
+| | Plataforma | Categoría | Gratis | Precio base | Docker | Ideal para  | |
+| |------------|-----------|--------|-------------|--------|-------------| |
+| | <Vercel>   | (Frontend)| Sí     | 20 US$ / mes| No     | Aplicac...  | |
+| | <Render>   | (PaaS)    | Sí     | 7 US$ / mes | Sí     | APIs, a...  | |
 | | ...                                                                  | |
 | +----------------------------------------------------------------------+ |
 | (planned, DEP-71: sortable columns)                                      |
@@ -78,8 +78,8 @@ Goal: help the user understand the 8 platforms and compare them quickly.
 +------------------------------------+
 | 02 / COMPARATIVA                   |
 | +--------------------------------+ |
-| | Plataforma | Tipo      | Fro...>| |   table scrolls sideways inside
-| | Vercel     | (Frontend)| Si ...>| |   .table-scroll; the page itself
+| | Plataforma | Categoría | Gra..>| |   table scrolls sideways inside
+| | <Vercel>   | (Frontend)| Sí ..>| |   .table-scroll; the page itself
 | +--------------------------------+ |   never scrolls sideways
 | * Precio de entrada orientativo... |
 +------------------------------------+
@@ -93,7 +93,7 @@ Goal: help the user understand the 8 platforms and compare them quickly.
 | Search | Filters by name, tagline, best for, philosophy, strengths and trade-offs |
 | Category chips | Buttons with `aria-pressed`; "Todas" shows every platform |
 | Cards | Name is the link to `/platforms/:slug`; badge color by category (DEP-67) |
-| Table | `th scope="col"` and `th scope="row"`; price column in USD per month |
+| Table | `ComparisonTable` component (DEP-69): caption, `th scope="col"`, platform name in `th scope="row"` links to `/platforms/:slug`; columns Plataforma, Categoría, Nivel gratis, Precio base, Docker, Ideal para; follows the search and category filters; empty text "No hay plataformas que coincidan con tus filtros." |
 | Loading | "Cargando plataformas..." (see [states.md](states.md)) |
 | Error | "No se pudieron cargar las plataformas." with "Reintentar" |
 | Empty | "No hay plataformas que coincidan con tu búsqueda." |
