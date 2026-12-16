@@ -9,7 +9,16 @@ export const PlatformPricingSchema = z.object({
   productionMonthlyUsd: z.number().nonnegative(),
   model: z.string().min(1),
   caveat: z.string().min(1),
-  officialUrl: z.url()
+  // Allowances and unit prices of the production plan. null: the provider does not bill it per unit.
+  usage: z.object({
+    compute: z.string().min(1),
+    includedBandwidthGb: z.number().nonnegative(),
+    bandwidthGbUsd: z.number().nonnegative().nullable(),
+    includedBuildMinutes: z.number().nonnegative(),
+    buildMinuteUsd: z.number().nonnegative().nullable()
+  }),
+  officialUrl: z.url(),
+  checkedAt: z.iso.date()
 });
 
 export const PlatformSchema = z.object({
@@ -19,6 +28,8 @@ export const PlatformSchema = z.object({
   tagline: z.string().min(1),
   philosophy: z.string().min(1),
   bestFor: z.string().min(1),
+  notFor: z.string().min(1),
+  rules: z.array(z.string().min(1)).min(1),
   strengths: z.array(z.string().min(1)).min(1),
   tradeoffs: z.array(z.string().min(1)).min(1),
   pricing: PlatformPricingSchema,
@@ -26,6 +37,8 @@ export const PlatformSchema = z.object({
     frontend: z.boolean(),
     backend: z.boolean(),
     database: z.boolean(),
+    storage: z.boolean(),
+    docker: z.boolean(),
     serverless: z.boolean(),
     freeTier: z.boolean()
   })
