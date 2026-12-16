@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { EstimateResult, PlanTier } from "@repo/core-data";
-import { getData } from "../lib/api";
+import { estimateCost } from "../lib/api";
 import { formatUsd } from "../lib/format";
 
 export function EstimatePage() {
@@ -14,11 +14,7 @@ export function EstimatePage() {
     const controller = new AbortController();
     setEstimateError("");
 
-    getData<EstimateResult>("/api/estimate", controller.signal, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tier, projects, environments })
-    })
+    estimateCost({ tier, projects, environments }, controller.signal)
       .then(setEstimate)
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
