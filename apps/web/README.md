@@ -139,6 +139,25 @@ que ordenan las filas (`src/lib/sort.ts`):
 - Sin `sort` en la URL se mantiene el orden que devuelve la API. Un valor no
   válido se ignora. "Limpiar filtros" no borra el orden.
 
+## Tests
+
+Los tests usan Vitest con `jsdom` y Testing Library (`vitest.config.ts`,
+preparación en `src/test/setup.ts`, datos de prueba en `src/test/platforms.ts`):
+
+| Archivo | Qué prueba |
+| --- | --- |
+| `src/lib/sort.test.ts` | Orden por nombre y precio en los dos sentidos, empates, `aria-sort`, lectura de la URL |
+| `src/lib/filters.test.ts` | Lectura y escritura de filtros en la URL, query de la API, valores no válidos, búsqueda |
+| `src/components/ComparisonTable.test.tsx` | Tabla semántica, columnas, enlaces, mensaje vacío, ordenar con clic y teclado |
+| `src/pages/HomePage.test.tsx` | Filtros desde la URL, llamada a la API con el query string, búsqueda, "Limpiar filtros" |
+
+La página principal se prueba con una API falsa (`fetch` simulado), así que no
+hace falta tener la API en marcha.
+
+```powershell
+pnpm --filter web test
+```
+
 ## Layout y accesibilidad
 
 `src/components/Layout.tsx` es el marco común de todas las páginas (estilos en
@@ -172,6 +191,7 @@ src/
   lib/          Cliente API, ApiError, filtros y orden de la URL, ayudas de errores y formateadores
   pages/        Una página por ruta
   styles/       Design tokens (tokens.css)
+  test/         Preparación de Vitest y datos de prueba
   App.tsx       Rutas dentro de Layout
   main.tsx      Punto de entrada con BrowserRouter
 ```
@@ -181,4 +201,5 @@ src/
 ```powershell
 pnpm --filter web dev
 pnpm --filter web build
+pnpm --filter web test
 ```
