@@ -86,6 +86,25 @@ Los textos cumplen contraste WCAG AA (4.5:1) sobre su fondo habitual, salvo
 | Cloud | `badge--cloud` (ámbar) | 6.1:1 |
 | Backend as a Service | `badge--baas` (morado) | 6.8:1 |
 
+## Tabla comparativa
+
+`src/components/ComparisonTable.tsx` (estilos en `ComparisonTable.css`) muestra
+las plataformas en una tabla semántica:
+
+| Columna | Dato |
+| --- | --- |
+| Plataforma | Nombre, enlace a `/platforms/:slug` (`th scope="row"`) |
+| Categoría | `CategoryBadge` con el color de su categoría |
+| Nivel gratis | "Sí" o "No" (`features.freeTier`) |
+| Precio base | `pricing.productionMonthlyUsd` en USD por mes |
+| Docker | "Sí" o "No" (`features.docker`) |
+| Ideal para | `bestFor` |
+
+La tabla tiene `caption` para lectores de pantalla, se desplaza dentro de su caja
+en pantallas pequeñas y se puede enfocar con el teclado para desplazarla. En la
+página principal sigue la búsqueda y la categoría elegidas; si no queda ninguna
+plataforma muestra "No hay plataformas que coincidan con tus filtros.".
+
 ## Layout y accesibilidad
 
 `src/components/Layout.tsx` es el marco común de todas las páginas (estilos en
@@ -115,7 +134,7 @@ detalle de plataforma), del layout y de los estados de carga y error están en
 
 ```text
 src/
-  components/   Layout y componentes reutilizables (PlatformCard, Status, CategoryBadge)
+  components/   Layout y componentes reutilizables (PlatformCard, ComparisonTable, Status, CategoryBadge)
   lib/          Cliente API, ApiError, ayudas de errores y formateadores
   pages/        Una página por ruta
   styles/       Design tokens (tokens.css)

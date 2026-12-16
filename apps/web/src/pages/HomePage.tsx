@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Platform, PlatformCategory } from "@deploypmp/core-data";
-import { CategoryBadge } from "../components/CategoryBadge";
+import { ComparisonTable } from "../components/ComparisonTable";
 import { PlatformCard } from "../components/PlatformCard";
 import { ErrorState, LoadingState } from "../components/Status";
 import { canRetry, errorMessage } from "../lib/errors";
 import { fetchPlatforms } from "../lib/api";
-import { formatUsd } from "../lib/format";
 
 const CATEGORIES: Array<PlatformCategory | "Todas"> = [
   "Todas",
@@ -180,39 +179,8 @@ export function HomePage() {
               dependen del plan y la región.
             </p>
           </div>
-          {platformError === null && platforms.length > 0 && (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Plataforma</th>
-                    <th scope="col">Tipo</th>
-                    <th scope="col">Frontend</th>
-                    <th scope="col">Backend</th>
-                    <th scope="col">Base de datos</th>
-                    <th scope="col">Serverless</th>
-                    <th scope="col">Nivel gratis</th>
-                    <th scope="col">Producción desde*</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {platforms.map((platform) => (
-                    <tr key={platform.slug}>
-                      <th scope="row">{platform.name}</th>
-                      <td><CategoryBadge category={platform.category} /></td>
-                      <td>{platform.features.frontend ? "Sí" : "—"}</td>
-                      <td>{platform.features.backend ? "Sí" : "—"}</td>
-                      <td>{platform.features.database ? "Sí" : "—"}</td>
-                      <td>{platform.features.serverless ? "Sí" : "—"}</td>
-                      <td>{platform.features.freeTier ? "Sí" : "—"}</td>
-                      <td className="table-price">
-                        {formatUsd(platform.pricing.productionMonthlyUsd)} / mes
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {!loading && platformError === null && (
+            <ComparisonTable platforms={visiblePlatforms} />
           )}
           <p className="table-footnote">
             * Precio de entrada orientativo en USD. No representa una cotización;
