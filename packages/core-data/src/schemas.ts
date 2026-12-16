@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const PlatformCategorySchema = z.enum(["Frontend", "PaaS", "Cloud", "Backend as a Service"]);
 
+export const EnvironmentSchema = z.enum(["qa", "prod"]);
+
 export const PlanTierSchema = z.enum(["hobby", "production"]);
 
 export const PlatformPricingSchema = z.object({
@@ -56,4 +58,15 @@ export const EstimateInputSchema = z.strictObject({
   tier: PlanTierSchema,
   projects: z.int().min(1).max(20),
   environments: z.int().min(1).max(3)
+});
+
+export const CostInputSchema = z.object({
+  platformId: z.string().min(1),
+  instances: z.int().min(1).max(20),
+  bandwidthGb: z.number().nonnegative(),
+  buildMinutes: z.number().nonnegative(),
+  environments: z
+    .array(EnvironmentSchema)
+    .min(1)
+    .refine((list) => new Set(list).size === list.length, "Repeated environment")
 });
