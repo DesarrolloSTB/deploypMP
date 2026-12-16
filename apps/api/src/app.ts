@@ -1,5 +1,6 @@
 import cors from "@fastify/cors";
 import Fastify from "fastify";
+import type { FastifyError } from "fastify";
 import { estimateMonthlyCost, PLATFORMS } from "@deploypmp/core-data";
 import type { EstimateInput } from "@deploypmp/core-data";
 import { loadConfig } from "./config.js";
@@ -8,12 +9,26 @@ const VERSION = "1.0.0";
 
 export async function buildApp() {
   const config = loadConfig();
-  const app = Fastify({ logger: true });
+  const app = Fastify({ logger: config.NODE_ENV !== "test" });
   const allowedOrigins = config.CORS_ORIGIN.split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
 
   await app.register(cors, { origin: allowedOrigins });
+
+  app.setNotFoundHandler((_request, reply) =>
+    reply.code(404).send({ error: "Ruta no encontrada.", statusCode: 404 })
+  );
+
+  app.setErrorHandler<FastifyError>((error, request, reply) => {
+    const statusCode = error.statusCode ?? 500;
+    if (statusCode < 500) {
+      return reply.code(statusCode).send({ error: error.message, statusCode });
+    }
+
+    request.log.error(error);
+    return reply.code(500).send({ error: "Error interno del servidor.", statusCode: 500 });
+  });
 
   app.get("/health", async () => ({
     status: "ok",
