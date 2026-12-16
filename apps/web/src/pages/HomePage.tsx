@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Platform, PlatformCategory } from "@repo/core-data";
 import { PlatformCard } from "../components/PlatformCard";
+import { ErrorState, LoadingState } from "../components/Status";
+import { canRetry, errorMessage } from "../lib/errors";
 import { fetchPlatforms } from "../lib/api";
 import { formatUsd } from "../lib/format";
 
@@ -16,22 +18,21 @@ const CATEGORIES: Array<PlatformCategory | "Todas"> = [
 export function HomePage() {
   const [platforms, setPlatforms] = useState<Platform[]>([]);
   const [loading, setLoading] = useState(true);
-  const [platformError, setPlatformError] = useState("");
+  const [platformError, setPlatformError] = useState<unknown>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<PlatformCategory | "Todas">("Todas");
 
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    setPlatformError("");
+    setPlatformError(null);
 
     fetchPlatforms(controller.signal)
       .then(setPlatforms)
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setPlatformError(
-            error instanceof Error ? error.message : "No se pudieron cargar las plataformas."
-          );
+          setPlatformError(error);
         }
       })
       .finally(() => {
@@ -39,7 +40,7 @@ export function HomePage() {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [reloadKey]);
 
   const normalizedSearch = search.trim().toLocaleLowerCase("es");
   const visiblePlatforms = platforms.filter((platform) => {
@@ -146,17 +147,18 @@ export function HomePage() {
           </div>
         </div>
 
-        {loading && <p className="notice">Cargando plataformas...</p>}
-        {platformError && (
-          <div className="error-box" role="alert">
-            <strong>No se pudo conectar con la API.</strong>
-            <span>{platformError} Comprueba que el servicio esté en ejecución.</span>
-          </div>
+        {loading && <LoadingState message="Cargando plataformas..." />}
+        {!loading && platformError !== null && (
+          <ErrorState
+            title="No se pudieron cargar las plataformas."
+            message={`${errorMessage(platformError)} Comprueba que el servicio esté en ejecución.`}
+            onRetry={canRetry(platformError) ? () => setReloadKey((key) => key + 1) : undefined}
+          />
         )}
-        {!loading && !platformError && visiblePlatforms.length === 0 && (
+        {!loading && platformError === null && visiblePlatforms.length === 0 && (
           <p className="notice">No hay plataformas que coincidan con tu búsqueda.</p>
         )}
-        {!platformError && visiblePlatforms.length > 0 && (
+        {platformError === null && visiblePlatforms.length > 0 && (
           <div className="platform-grid">
             {visiblePlatforms.map((platform) => (
               <PlatformCard key={platform.slug} platform={platform} />
@@ -177,7 +179,7 @@ export function HomePage() {
               dependen del plan y la región.
             </p>
           </div>
-          {!platformError && platforms.length > 0 && (
+          {platformError === null && platforms.length > 0 && (
             <div className="table-scroll">
               <table>
                 <thead>

@@ -211,7 +211,6 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .estimate-value { color: #25314c; font: 700 12px "DM Mono", monospace; }
 .estimate-assumptions { display: grid; gap: 7px; margin-top: 16px; }
 .estimate-assumptions p { margin: 0; color: #8a94a7; font-size: 9px; line-height: 1.6; }
-.inline-error { padding: 10px; border-radius: 5px; background: #fff2f0; color: #a83b31; font-size: 11px; }
 
 .footer { max-width: 1136px; min-height: 84px; margin: auto; padding: 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid #e3e7ef; }
 .footer .wordmark { font-size: 19px; }
