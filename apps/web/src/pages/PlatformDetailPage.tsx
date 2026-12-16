@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Platform } from "@repo/core-data";
+import { ErrorState, LoadingState } from "../components/Status";
+import { canRetry, errorMessage } from "../lib/errors";
 import { fetchPlatform } from "../lib/api";
 import { formatUsd } from "../lib/format";
 
@@ -8,19 +10,20 @@ export function PlatformDetailPage() {
   const { id = "" } = useParams<{ id: string }>();
   const [platform, setPlatform] = useState<Platform | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    setError("");
+    setError(null);
     setPlatform(null);
 
     fetchPlatform(id, controller.signal)
       .then(setPlatform)
       .catch((err: unknown) => {
         if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : "No se pudo cargar la plataforma.");
+          setError(err);
         }
       })
       .finally(() => {
@@ -28,7 +31,7 @@ export function PlatformDetailPage() {
       });
 
     return () => controller.abort();
-  }, [id]);
+  }, [id, reloadKey]);
 
   return (
     <section className="section detail-section">
@@ -36,12 +39,13 @@ export function PlatformDetailPage() {
         <span aria-hidden="true">←</span> Volver a plataformas
       </Link>
 
-      {loading && <p className="notice">Cargando plataforma...</p>}
-      {error && (
-        <div className="error-box" role="alert">
-          <strong>No se pudo mostrar la plataforma.</strong>
-          <span>{error}</span>
-        </div>
+      {loading && <LoadingState message="Cargando plataforma..." />}
+      {!loading && error !== null && (
+        <ErrorState
+          title="No se pudo mostrar la plataforma."
+          message={errorMessage(error)}
+          onRetry={canRetry(error) ? () => setReloadKey((key) => key + 1) : undefined}
+        />
       )}
 
       {platform && (
