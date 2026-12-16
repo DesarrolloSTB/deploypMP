@@ -1,0 +1,79 @@
+# Deploys start from GitHub Actions, after CI passes. Render sets PORT.
+envVarGroups:
+  - name: deploypmp-qa
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: APP_ENV
+        value: qa
+      - key: CORS_ORIGIN
+        value: https://deploypmp-web-qa.onrender.com
+      - key: VITE_API_URL
+        value: https://deploypmp-api-qa.onrender.com
+
+  - name: deploypmp-prod
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: APP_ENV
+        value: prod
+      - key: CORS_ORIGIN
+        value: https://deploypmp-web-prod.onrender.com
+      - key: VITE_API_URL
+        value: https://deploypmp-api-prod.onrender.com
+
+services:
+  - type: web
+    name: deploypmp-api-qa
+    runtime: docker
+    plan: free
+    branch: qa
+    dockerfilePath: ./infra/docker/Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: deploypmp-qa
+
+  - type: web
+    name: deploypmp-api-prod
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./infra/docker/Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: deploypmp-prod
+
+  # NODE_ENV=production skips the build tools, so --prod=false brings them back.
+  - type: web
+    name: deploypmp-web-qa
+    runtime: static
+    branch: qa
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm turbo run build --filter=web
+    staticPublishPath: ./apps/web/dist
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: deploypmp-qa
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  - type: web
+    name: deploypmp-web-prod
+    runtime: static
+    branch: main
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm turbo run build --filter=web
+    staticPublishPath: ./apps/web/dist
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: deploypmp-prod
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
