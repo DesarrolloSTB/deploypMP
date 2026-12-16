@@ -148,6 +148,7 @@ apps/
     src/lib/           Cliente API tipado
 packages/
   core-data/           Tipos, catálogo y estimador compartidos
+docs/ux/              Wireframes de las vistas principales (ver docs/ux/README.md)
 infra/docker/          Imagen de producción de la API
 .github/workflows/     Validación CI para QA y PROD
 ```
