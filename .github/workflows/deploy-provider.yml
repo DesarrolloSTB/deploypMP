@@ -64,3 +64,9 @@ jobs:
       - name: Deploy supabase
         if: matrix.provider == 'supabase'
         run: echo "supabase deploy pendiente (DEP-27)"
+
+      - name: Smoke API
+        run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "$API_URL/health"
+
+      - name: Smoke web
+        run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "$WEB_URL"
