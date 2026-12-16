@@ -16,3 +16,27 @@
 6. **Variables en GitHub Environments** (`qa` y `production`):
    - `AMPLIFY_WEB_URL`: `https://qa.<appId>.amplifyapp.com` (QA) / `https://main.<appId>.amplifyapp.com` (PROD)
    - `AMPLIFY_API_URL`: Function URL de la rama `qa` / `main`
+
+## 2. Verificación de QA y PROD (DEP-128)
+
+### QA (`qa`)
+
+- Frontend: abrir `https://qa.<appId>.amplifyapp.com` y comprobar que renderiza la SPA sin errores de consola y carga el catálogo desde la Function URL de QA.
+- API (Function URL QA):
+
+```powershell
+Invoke-RestMethod "<AMPLIFY_API_URL_QA>/health"
+```
+
+Debe responder `200 OK` con `{"status":"ok","service":"deploymp-api"}`.
+
+### PROD (`main`)
+
+- Frontend: abrir `https://main.<appId>.amplifyapp.com` y comprobar que renderiza la SPA, el catálogo y el estimador de costos.
+- API (Function URL PROD):
+
+```powershell
+Invoke-RestMethod "<AMPLIFY_API_URL_PROD>/health"
+```
+
+Debe responder `200 OK` con `{"status":"ok","service":"deploymp-api"}`.
