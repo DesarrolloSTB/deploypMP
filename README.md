@@ -1,2 +1,172 @@
-Start proyect
+# deployMP
 
+Monorepo de referencia para comparar Vercel, Netlify, Render, Railway, Heroku,
+DigitalOcean App Platform, AWS Amplify Gen 2 y Supabase.
+
+La aplicación presenta filosofía, casos de uso, capacidades y referencias de
+precio. El frontend React consume una API Fastify; ambas aplicaciones comparten
+el catálogo y el cálculo de costos mediante `@deploypmp/core-data`.
+
+## Requisitos
+
+- Node.js 22 o posterior
+- Corepack habilitado (incluido con Node.js)
+- pnpm 9.15.4, fijado en `package.json`
+
+## Inicio local en Windows PowerShell
+
+Desde la carpeta raíz del repositorio:
+
+```powershell
+corepack enable
+pnpm install
+pnpm dev
+```
+
+Abre <http://localhost:5173>. La API escucha en <http://localhost:3000>.
+Las variables locales de la API están en `apps/api/.env`; el frontend local
+utiliza `apps/web/.env.local`.
+
+También puedes iniciar cada aplicación por separado desde la raíz:
+
+```powershell
+pnpm --filter api dev
+```
+
+En otra terminal:
+
+```powershell
+pnpm --filter web dev
+```
+
+Si clonas el repositorio, crea la configuración local a partir de las
+plantillas:
+
+```powershell
+Copy-Item apps\api\.env.example apps\api\.env
+Copy-Item apps\web\.env.example apps\web\.env.local
+```
+
+## Comandos
+
+| Comando          | Descripción                               |
+| ---------------- | ----------------------------------------- |
+| `pnpm dev`       | Inicia API y frontend con Turborepo       |
+| `pnpm typecheck` | Comprueba los tipos de todos los paquetes |
+| `pnpm build`     | Construye catálogo, API y frontend        |
+| `pnpm start:api` | Inicia la API compilada                   |
+
+## Variables de entorno
+
+| Archivo/variable        | Uso                                                                        |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `apps/api/.env`         | Configuración local: `NODE_ENV`, `APP_ENV`, `HOST`, `PORT` y `CORS_ORIGIN` |
+| `apps/api/.env.example` | Plantilla versionada para crear el archivo local                           |
+| `apps/web/.env.local`   | API local `http://localhost:3000`                                          |
+| `apps/web/.env.example` | Plantilla versionada para el frontend local                                |
+| `VITE_API_URL`          | URL pública de la API usada durante el build del frontend                  |
+
+En cada proveedor de hosting configura `VITE_API_URL` con la URL real de la API
+antes de construir el frontend. Vite incluye estas variables en los archivos
+públicos del build: nunca pongas secretos en variables `VITE_*`.
+
+La API acepta una lista de orígenes separados por coma en `CORS_ORIGIN`.
+Configura los valores de QA y producción en el panel de secretos/variables del
+proveedor, no en archivos versionados. El archivo `apps/api/.env` es solo para
+desarrollo local y está excluido de Git.
+
+## QA y producción
+
+- `qa`: rama y entorno de validación; construye con `pnpm build` y `VITE_API_URL` apuntando a la API QA.
+- `main`: rama de producción; construye con `pnpm build` y `VITE_API_URL` apuntando a la API PROD.
+- El workflow `.github/workflows/ci.yml` ejecuta la comprobación de tipos y el
+  build en pull requests y pushes a ambas ramas.
+- Configura las URLs de API, dominios, variables y despliegues en cada hosting.
+  El workflow valida el código, pero no publica automáticamente en un proveedor.
+
+## API
+
+| Método | Ruta                    | Respuesta                                 |
+| ------ | ----------------------- | ----------------------------------------- |
+| `GET`  | `/health`               | Estado, entorno y versión                 |
+| `GET`  | `/api/platforms`        | Catálogo, con filtros opcionales          |
+| `GET`  | `/api/platforms/:slug`  | Detalle de una plataforma                 |
+| `POST` | `/api/estimate`         | Costo de una plataforma según su uso      |
+| `POST` | `/api/estimate/compare` | Precio de entrada de las ocho plataformas |
+
+Filtros de `/api/platforms`, que se pueden combinar: `category`, `maxMonthlyUsd`
+(precio de producción), `supportsDocker` y `freeTier`. Por ejemplo:
+`/api/platforms?category=PaaS&freeTier=true`. Un valor inválido devuelve 400.
+
+Ejemplo PowerShell para consultar el catálogo:
+
+```powershell
+Invoke-RestMethod http://localhost:3000/api/platforms
+```
+
+Ejemplo PowerShell para estimar:
+
+```powershell
+$body = @{
+  platformId = "render"
+  instances = 1
+  bandwidthGb = 20
+  buildMinutes = 100
+  environments = @("qa", "prod")
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri http://localhost:3000/api/estimate `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body $body
+```
+
+El frontend consume estos endpoints con el cliente tipado de
+`apps/web/src/lib/api.ts`. Las rutas y el uso del cliente están en
+[apps/web/README.md](apps/web/README.md).
+
+`/api/estimate` usa el plan de producción. El uso se indica por entorno, y la cuota
+incluida se reparte entre los entornos. Las plataformas serverless cobran un solo plan;
+las demás, cada instancia. `/api/estimate/compare` solo multiplica el precio de entrada
+por proyectos y entornos.
+
+Son referencias, no cotizaciones: no incluyen impuestos, servicios adicionales ni
+diferencias regionales. Revisa las páginas oficiales antes de contratar.
+
+## Docker
+
+La imagen es multi-stage (`infra/docker/Dockerfile`): recorta el monorepo con
+`turbo prune` y deja solo dependencias de producción. Construye desde la raíz:
+
+```powershell
+docker build -f infra/docker/Dockerfile -t deploypmp-api .
+```
+
+La API lee `PORT` del entorno y escucha en `0.0.0.0`, así que puedes publicarla en
+el puerto que quieras:
+
+```powershell
+docker run --rm -e PORT=8080 -p 8080:8080 deploypmp-api
+curl.exe -f http://localhost:8080/health
+```
+
+Sin `PORT` la API usa 3001; `EXPOSE 3001` es solo documental. La imagen corre
+como usuario `node` con `NODE_ENV=production` e inicia solo la API: el frontend
+se construye y despliega por separado.
+
+## Estructura
+
+```text
+apps/
+  api/                 API Fastify y rutas HTTP
+  web/                 Interfaz React + Vite (ver apps/web/README.md)
+    src/pages/         Una página por ruta
+    src/lib/           Cliente API tipado
+packages/
+  config/              Configuración compartida del monorepo
+  core-data/           Tipos, catálogo y estimador compartidos
+docs/ux/              Wireframes de las vistas principales (ver docs/ux/README.md)
+infra/docker/          Imagen de producción de la API
+.github/workflows/     Validación CI para QA y PROD
+```

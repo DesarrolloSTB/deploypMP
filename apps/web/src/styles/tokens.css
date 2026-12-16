@@ -1,0 +1,105 @@
+/*
+ * Design tokens for deployMP (DEP-67).
+ * Every color, font, size, space, radius and shadow used by the app comes from here.
+ * Text colors meet WCAG AA (contrast >= 4.5:1) on their usual background,
+ * except --color-text-subtle, which is only for short footnotes and decorative labels.
+ */
+:root {
+  /* Surfaces */
+  --color-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8f9fc;
+  --color-surface-translucent: #ffffff88;
+
+  /* Text */
+  --color-text: #17213a;
+  --color-text-secondary: #4d5870;
+  --color-text-muted: #646e86;
+  --color-text-subtle: #8590a3;
+  --color-on-primary: #ffffff;
+
+  /* Borders */
+  --color-border: #e5e9f1;
+  --color-border-soft: #edf0f5;
+
+  /* Brand and interactive */
+  --color-primary: #4662e8;
+  --color-primary-hover: #344fd4;
+  --color-primary-strong: #4055cb;
+  --color-primary-soft: #eef1ff;
+  --color-primary-border: #dce2fb;
+  --color-primary-gradient-start: #647ef1;
+  --color-primary-gradient-end: #4055d0;
+  --color-focus: #4662e8;
+
+  /* Status */
+  --color-success: #64c9a1;
+  --color-success-text: #1d6b4a; /* AA on white, used for "Sí" values (DEP-69) */
+  --color-error-bg: #fff7f6;
+  --color-error-bg-hover: #ffecea;
+  --color-error-border: #ffd1ce;
+  --color-error-border-strong: #f0b4ae;
+  --color-error-text: #9b3028;
+
+  /* Category badges (text on background contrast >= 5.7:1) */
+  --color-cat-frontend-bg: #e9edff;
+  --color-cat-frontend-text: #3446b0;
+  --color-cat-paas-bg: #e3f5ec;
+  --color-cat-paas-text: #1d6b4a;
+  --color-cat-cloud-bg: #fff0dc;
+  --color-cat-cloud-text: #8a4b0f;
+  --color-cat-baas-bg: #f2e8ff;
+  --color-cat-baas-text: #6b2fa8;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Typography (minimum readable size: 11px for badges and labels, 13px+ for text) */
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Manrope", sans-serif;
+  --font-mono: "DM Mono", monospace;
+  --text-3xs: 11px;
+  --text-2xs: 12px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 15px;
+  --text-base: 16px;
+  --text-lg: 17px;
+  --text-xl: 18px;
+  --text-2xl: 20px;
+  --text-3xl: 24px;
+  --text-4xl: 32px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 9px;
+  --radius-xl: 10px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 8px 24px #29365b0c;
+  --shadow-md: 0 10px 35px #27375a08;
+  --shadow-hover: 0 14px 30px #24355a0c;
+  --shadow-primary: 0 8px 20px #465fe82b;
+  --shadow-primary-lg: 0 16px 36px #425be74a;
+
+  /* Layout */
+  --container-max: 1136px;
+  --container-wide: 1280px;
+}

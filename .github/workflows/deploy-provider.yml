@@ -1,0 +1,115 @@
+name: Deploy provider
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Entorno de GitHub que aporta las variables y secretos
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    name: ${{ matrix.provider }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      # Cada proveedor tiene sus URL, por ejemplo RENDER_API_URL y RENDER_WEB_URL
+      API_URL: ${{ vars[format('{0}_API_URL', matrix.provider)] }}
+      WEB_URL: ${{ vars[format('{0}_WEB_URL', matrix.provider)] }}
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [vercel, netlify, render, railway, heroku, digitalocean, amplify, supabase]
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      # DEP-26: vercel deploy
+      - name: Deploy vercel
+        if: matrix.provider == 'vercel'
+        run: echo "vercel deploy pendiente (DEP-26)"
+
+      # DEP-29: netlify deploy
+      - name: Deploy netlify
+        if: matrix.provider == 'netlify'
+        run: echo "netlify deploy pendiente (DEP-29)"
+
+      # DEP-124: render deploy
+      - name: Deploy render
+        if: matrix.provider == 'render'
+        env:
+          RENDER_DEPLOY_HOOK_API: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+          RENDER_DEPLOY_HOOK_WEB: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+        run: |
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_API"
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_WEB"
+
+      # DEP-28: railway deploy
+      - name: Deploy railway
+        if: matrix.provider == 'railway'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          npm install -g @railway/cli
+          railway up --ci --service api --environment "${{ inputs.environment }}"
+          railway up --ci --service web --environment "${{ inputs.environment }}"
+
+      # DEP-30: heroku deploy
+      - name: Deploy heroku
+        if: matrix.provider == 'heroku'
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+          HEROKU_APP: ${{ vars.HEROKU_APP }}
+        run: |
+          # Heroku rechaza clones parciales, y siempre despliega su rama main
+          git fetch --unshallow
+          git push "https://heroku:$HEROKU_API_KEY@git.heroku.com/$HEROKU_APP.git" HEAD:refs/heads/main
+
+      # DEP-25: digitalocean deploy
+      - name: Configurar doctl
+        if: matrix.provider == 'digitalocean'
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Deploy digitalocean
+        if: matrix.provider == 'digitalocean'
+        run: |
+          spec="infra/digitalocean/app.qa.yaml"
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            spec=".do/app.yaml"
+          fi
+          doctl apps update "${{ vars.DO_APP_ID }}" --spec "$spec"
+          doctl apps create-deployment "${{ vars.DO_APP_ID }}" --wait
+
+      # DEP-32: amplify deploy (solo smoke: Amplify despliega desde Git)
+      - name: Deploy amplify
+        if: matrix.provider == 'amplify'
+        run: echo "amplify despliega desde Git; solo smoke tests (DEP-32)"
+
+      # DEP-27: supabase deploy (Supabase no aloja sitios: la web va a Netlify)
+      - name: Configurar pnpm
+        if: matrix.provider == 'supabase'
+        uses: pnpm/action-setup@v4
+
+      - name: Deploy supabase
+        if: matrix.provider == 'supabase'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.SUPABASE_NETLIFY_SITE_ID }}
+        run: |
+          pnpm install --frozen-lockfile
+          # La web agrega /api a cada ruta, y la URL de la funcion ya termina en /api
+          VITE_API_URL="${API_URL%/api}" pnpm turbo run build --filter=web
+          echo '/* /index.html 200' > apps/web/dist/_redirects
+          npx -y supabase@3 functions deploy api --remote="$SUPABASE_PROJECT_REF" --use-api --yes
+          npx -y netlify-cli deploy --prod --no-build --dir=apps/web/dist
+
+      - name: Smoke API
+        run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "$API_URL/health"
+
+      - name: Smoke web
+        run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "$WEB_URL"

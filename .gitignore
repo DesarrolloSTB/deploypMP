@@ -1,0 +1,16 @@
+node_modules/
+**/node_modules/
+dist/
+build/
+.turbo/
+coverage/
+.DS_Store
+*.log
+
+# Environment files can contain deployment-specific values or secrets.
+.env
+.env.*
+!.env.example
+
+# Supabase CLI
+supabase/.temp/

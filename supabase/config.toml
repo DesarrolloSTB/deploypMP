@@ -1,0 +1,5 @@
+project_id = "deploypmp"
+
+# The API is public, so the function does not ask for a Supabase token.
+[functions.api]
+verify_jwt = false
