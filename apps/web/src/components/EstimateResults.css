@@ -1,0 +1,190 @@
+/* Estimator results (DEP-74): breakdown table and compare ranking. Uses design tokens only. */
+.breakdown-wrap {
+  min-width: 0;
+}
+
+.breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.breakdown-table th,
+.breakdown-table td {
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-border-soft);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.breakdown-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.breakdown-table td:last-child,
+.breakdown-table th:last-child {
+  padding-right: 0;
+}
+
+.breakdown-table thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.breakdown-table tbody th,
+.breakdown-table tfoot th {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-semibold);
+}
+
+.breakdown-table td {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+}
+
+.breakdown-total {
+  font-weight: var(--weight-bold);
+}
+
+.compare-list {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.compare-item.cheapest {
+  margin: 0 calc(var(--space-3) * -1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.compare-rank {
+  color: var(--color-text-subtle);
+  font: var(--text-2xs) var(--font-mono);
+}
+
+.compare-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.compare-name a {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.compare-name a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.compare-tag {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-success-text);
+  color: var(--color-on-primary);
+  font-size: var(--text-3xs);
+  font-weight: var(--weight-bold);
+}
+
+.compare-envs {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+}
+
+.compare-cost {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+
+.compare-cost strong {
+  color: var(--color-text);
+  font: var(--weight-bold) var(--text-md) var(--font-mono);
+  white-space: nowrap;
+}
+
+.compare-cost span {
+  color: var(--color-text-muted);
+  font: var(--text-2xs) var(--font-mono);
+  white-space: nowrap;
+}
+
+/* Under 480px each environment becomes a small card: label on the left, amount on the right. */
+@media (max-width: 480px) {
+  .breakdown-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .breakdown-table,
+  .breakdown-table tbody,
+  .breakdown-table tfoot,
+  .breakdown-table tr,
+  .breakdown-table th,
+  .breakdown-table td {
+    display: block;
+  }
+
+  .breakdown-table tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border-soft);
+  }
+
+  .breakdown-table th,
+  .breakdown-table td {
+    padding: var(--space-1) 0;
+    border-bottom: 0;
+  }
+
+  .breakdown-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .breakdown-table td::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-weight: var(--weight-regular);
+  }
+
+  .breakdown-table tfoot td::before {
+    content: none;
+  }
+
+  .breakdown-table tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .compare-item.cheapest {
+    margin: 0 calc(var(--space-2) * -1);
+    padding: var(--space-3) var(--space-2);
+  }
+}

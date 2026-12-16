@@ -157,9 +157,21 @@ textos de error están en `src/lib/estimate-form.ts`.
 - Al pulsar "Calcular estimación" con errores no se llama a la API y el foco va
   al primer campo con error.
 - Si todo es válido se llama a `POST /api/estimate` (`estimatePlatformCost` en
-  `src/lib/api.ts`). El panel muestra el total mensual, el plan base (si lo hay)
-  y el costo de cada entorno.
+  `src/lib/api.ts`). El resultado se explica en "Resultados y modo comparar".
 - Si la API responde 400, el mensaje se muestra junto al campo que corresponde.
+
+## Resultados y modo comparar
+
+El estimador tiene dos modos (radio "Modo"):
+
+| Modo | Qué muestra |
+| --- | --- |
+| Una plataforma | Total mensual y una tabla por entorno (QA, PROD) con el costo de instancias, ancho de banda, build y total. Si la plataforma cobra un plan, aparece la fila "Plan base". Componente `src/components/EstimateBreakdown.tsx` |
+| Comparar plataformas | Casillas con las plataformas (mínimo 2, máximo 8). Se hace un `POST /api/estimate` por plataforma, en paralelo, y la lista sale ordenada de la más barata a la más cara, con la diferencia frente a la primera. Componente `src/components/CompareResults.tsx` |
+
+- El orden está en `src/lib/rank.ts` (`rankEstimates`): por total mensual y, si hay empate, por nombre.
+- Los montos del estimador usan 2 decimales (`formatUsd(valor, 2)`), así las filas suman el total.
+- Por debajo de 480px la tabla del desglose se muestra como tarjetas, una por entorno, sin scroll horizontal.
 
 ## Tests
 
@@ -172,6 +184,7 @@ preparación en `src/test/setup.ts`, datos de prueba en `src/test/platforms.ts`)
 | `src/lib/filters.test.ts` | Lectura y escritura de filtros en la URL, query de la API, valores no válidos, búsqueda |
 | `src/components/ComparisonTable.test.tsx` | Tabla semántica, columnas, enlaces, mensaje vacío, ordenar con clic y teclado |
 | `src/pages/HomePage.test.tsx` | Filtros desde la URL, llamada a la API con el query string, búsqueda, "Limpiar filtros" |
+| `src/lib/rank.test.ts` | Orden de la comparativa del estimador, diferencia con la más barata, empates |
 
 La página principal se prueba con una API falsa (`fetch` simulado), así que no
 hace falta tener la API en marcha.
@@ -209,8 +222,8 @@ detalle de plataforma), del layout y de los estados de carga y error están en
 
 ```text
 src/
-  components/   Layout y componentes reutilizables (PlatformCard, PlatformFilters, ComparisonTable, EstimateForm, Status, CategoryBadge)
-  lib/          Cliente API, ApiError, filtros y orden de la URL, reglas del estimador, ayudas de errores y formateadores
+  components/   Layout y componentes reutilizables (PlatformCard, PlatformFilters, ComparisonTable, EstimateForm, EstimateBreakdown, CompareResults, Status, CategoryBadge)
+  lib/          Cliente API, ApiError, filtros y orden de la URL, reglas y ranking del estimador, ayudas de errores y formateadores
   pages/        Una página por ruta
   styles/       Design tokens (tokens.css)
   test/         Preparación de Vitest y datos de prueba
