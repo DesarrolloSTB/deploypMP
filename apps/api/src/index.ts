@@ -3,10 +3,11 @@ import Fastify from "fastify";
 import "dotenv/config";
 import { estimateMonthlyCost, PLATFORMS } from "@deploypmp/core-data";
 import type { EstimateInput } from "@deploypmp/core-data";
+import { loadConfig } from "./config.js";
 
+const config = loadConfig();
 const app = Fastify({ logger: true });
-const allowedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
-  .split(",")
+const allowedOrigins = config.CORS_ORIGIN.split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
@@ -51,15 +52,8 @@ app.post<{ Body: EstimateInput }>(
   async (request) => ({ data: estimateMonthlyCost(request.body) })
 );
 
-const port = Number(process.env.PORT ?? 3001);
-const host = process.env.HOST ?? "0.0.0.0";
-
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new RangeError("PORT debe ser un puerto válido entre 1 y 65535.");
-}
-
 try {
-  await app.listen({ host, port });
+  await app.listen({ host: config.HOST, port: config.PORT });
 } catch (error) {
   app.log.error(error, "No se pudo iniciar la API.");
   process.exitCode = 1;
