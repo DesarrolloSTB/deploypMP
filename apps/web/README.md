@@ -105,6 +105,12 @@ Cada página tiene un solo `h1`. La página no debe tener scroll horizontal a
 360px ni a 1280px; la tabla comparativa se desplaza dentro de su caja. Por debajo
 de 480px el botón "Estimar costos" se oculta, porque "Estimador" ya está en el menú.
 
+## Wireframes
+
+Los wireframes de las tres vistas principales (comparativa, estimador y
+detalle de plataforma), del layout y de los estados de carga y error están en
+[`docs/ux/`](../../docs/ux/README.md), a 1280px y 360px.
+
 ## Estructura
 
 ```text
