@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Platform } from "@repo/core-data";
 import { formatUsd } from "../lib/format";
+import { CategoryBadge } from "./CategoryBadge";
 
 export function PlatformCard({ platform }: { platform: Platform }) {
   return (
@@ -10,7 +11,7 @@ export function PlatformCard({ platform }: { platform: Platform }) {
           {platform.name.slice(0, 2).toUpperCase()}
         </div>
         <div>
-          <span className="eyebrow">{platform.category}</span>
+          <CategoryBadge category={platform.category} />
           <h3>
             <Link to={`/platforms/${platform.slug}`}>{platform.name}</Link>
           </h3>
