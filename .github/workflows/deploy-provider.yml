@@ -38,7 +38,12 @@ jobs:
       # DEP-124: render deploy
       - name: Deploy render
         if: matrix.provider == 'render'
-        run: echo "render deploy pendiente (DEP-124)"
+        env:
+          RENDER_DEPLOY_HOOK_API: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+          RENDER_DEPLOY_HOOK_WEB: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+        run: |
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_API"
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_WEB"
 
       # DEP-28: railway deploy
       - name: Deploy railway
@@ -56,9 +61,21 @@ jobs:
         run: echo "heroku deploy pendiente (DEP-30)"
 
       # DEP-25: digitalocean deploy
+      - name: Configurar doctl
+        if: matrix.provider == 'digitalocean'
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
       - name: Deploy digitalocean
         if: matrix.provider == 'digitalocean'
-        run: echo "digitalocean deploy pendiente (DEP-25)"
+        run: |
+          spec="infra/digitalocean/app.qa.yaml"
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            spec=".do/app.yaml"
+          fi
+          doctl apps update "${{ vars.DO_APP_ID }}" --spec "$spec"
+          doctl apps create-deployment "${{ vars.DO_APP_ID }}" --wait
 
       # DEP-32: amplify deploy (solo smoke: Amplify despliega desde Git)
       - name: Deploy amplify

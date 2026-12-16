@@ -136,17 +136,24 @@ diferencias regionales. Revisa las páginas oficiales antes de contratar.
 
 ## Docker
 
-Construye la imagen desde la raíz del monorepo:
+La imagen es multi-stage (`infra/docker/Dockerfile`): recorta el monorepo con
+`turbo prune` y deja solo dependencias de producción. Construye desde la raíz:
 
 ```powershell
-docker build -f infra/docker/Dockerfile -t deploymp-api .
-docker run --rm -p 3000:3000 `
-  -e PORT=3000 `
-  -e CORS_ORIGIN=http://localhost:5173 `
-  deploymp-api
+docker build -f infra/docker/Dockerfile -t deploypmp-api .
 ```
 
-La imagen inicia solo la API; el frontend se construye y despliega por separado.
+La API lee `PORT` del entorno y escucha en `0.0.0.0`, así que puedes publicarla en
+el puerto que quieras:
+
+```powershell
+docker run --rm -e PORT=8080 -p 8080:8080 deploypmp-api
+curl.exe -f http://localhost:8080/health
+```
+
+Sin `PORT` la API usa 3001; `EXPOSE 3001` es solo documental. La imagen corre
+como usuario `node` con `NODE_ENV=production` e inicia solo la API: el frontend
+se construye y despliega por separado.
 
 ## Estructura
 
