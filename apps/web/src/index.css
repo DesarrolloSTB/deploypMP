@@ -141,15 +141,6 @@ h1 span { color: var(--color-primary); }
 
 .comparison-section { background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
 .section-inner { padding-top: 80px; padding-bottom: 74px; }
-.table-scroll { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
-thead { background: var(--color-surface-muted); }
-th, td { padding: 15px 14px; border-bottom: 1px solid var(--color-border-soft); font-size: var(--text-xs); }
-thead th { color: var(--color-text-muted); font-size: var(--text-2xs); font-weight: var(--weight-semibold); }
-tbody th { color: var(--color-text); font-weight: var(--weight-bold); }
-tbody td { color: var(--color-text-muted); }
-tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-.table-price { color: var(--color-primary-strong); font-weight: var(--weight-bold); }
 .table-footnote { margin: var(--space-3) 0 0; color: var(--color-text-subtle); font-size: var(--text-xs); }
 
 .estimator-section { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 70px; align-items: start; }
