@@ -33,8 +33,11 @@ describe.each(PLATFORMS)("$name copy", (platform) => {
     }
   );
 
-  it("rules are full sentences and lists have no placeholders", () => {
-    for (const rule of platform.rules) expect(rule.endsWith(".")).toBe(true);
+  it("rules and steps are full sentences and lists have no placeholders", () => {
+    for (const text of [...platform.deploySteps, ...platform.rules]) {
+      expect(text.endsWith(".")).toBe(true);
+      expect(text).not.toMatch(PLACEHOLDER);
+    }
     for (const item of [...platform.strengths, ...platform.tradeoffs]) {
       expect(item).toMatch(/^[A-ZÁÉÍÓÚÑ]/);
       expect(item.endsWith(".")).toBe(false);

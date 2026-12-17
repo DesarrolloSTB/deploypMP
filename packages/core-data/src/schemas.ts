@@ -29,6 +29,7 @@ export const PlatformSchema = z.object({
   philosophy: z.string().min(1),
   bestFor: z.string().min(1),
   notFor: z.string().min(1),
+  deploySteps: z.array(z.string().min(1)).min(1),
   rules: z.array(z.string().min(1)).min(1),
   strengths: z.array(z.string().min(1)).min(1),
   tradeoffs: z.array(z.string().min(1)).min(1),

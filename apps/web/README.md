@@ -184,6 +184,7 @@ trae el catálogo de `@deploypmp/core-data`, sin textos de relleno:
 | Categoría, nombre y frase | `category` (badge), `name` (`h1`), `tagline` |
 | Su filosofía | `philosophy` |
 | Cuándo elegirla / Cuándo no elegirla | `bestFor` / `notFor` |
+| Cómo se sube una app | `deploySteps` |
 | Reglas que debes conocer | `rules` |
 | Fortalezas / Compromisos | `strengths` / `tradeoffs` |
 | Precios | `pricing`: Hobby, Producción, modelo, cómputo, ancho de banda y minutos incluidos con su precio extra, `caveat` |

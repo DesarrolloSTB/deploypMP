@@ -20,6 +20,7 @@ export function makePlatform(input: PlatformInput): Platform {
     philosophy: `${input.name} philosophy`,
     bestFor: `${input.name} best for`,
     notFor: `${input.name} not for`,
+    deploySteps: ["step"],
     rules: ["rule"],
     strengths: input.strengths ?? ["strength"],
     tradeoffs: ["tradeoff"],

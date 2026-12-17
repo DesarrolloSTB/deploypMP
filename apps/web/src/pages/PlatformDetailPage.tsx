@@ -61,6 +61,15 @@ function PlatformDetail({ platform }: { platform: Platform }) {
         </section>
       </div>
 
+      <section className="detail-block" aria-labelledby="detail-deploy">
+        <h2 id="detail-deploy">Cómo se sube una app</h2>
+        <ol className="detail-list">
+          {platform.deploySteps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </section>
+
       <section className="detail-block" aria-labelledby="detail-rules">
         <h2 id="detail-rules">Reglas que debes conocer</h2>
         <ul className="detail-list">
