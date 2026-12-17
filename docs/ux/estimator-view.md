@@ -89,7 +89,7 @@ The user fills the form and presses "Calcular estimación" (or "Comparar costos"
 | Result (compare) | Ordered list, cheapest first: rank, platform (link to its detail page), QA / PROD totals, monthly total and "+X" compared with the cheapest. The first item has the tag "Más barata" |
 | Error | "No se pudo calcular la estimación." with "Reintentar" when it makes sense |
 | Platforms error | The page shows the error state with "Reintentar" if the list cannot load |
-| Planned | DEP-75 component tests for submit, error and compare |
+| Tests | `EstimatePage.test.tsx`, `EstimateBreakdown.test.tsx`, `estimate-form.test.ts` and `rank.test.ts` cover submit, inline errors, API errors and compare mode (DEP-75) |
 
 ## Compare mode (1280px, right panel)
 
