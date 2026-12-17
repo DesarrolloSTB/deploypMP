@@ -18,7 +18,7 @@ Este documento define las variables de entorno de build y runtime para `apps/web
 
 | Proveedor                 | Rol                                        | Variable       | QA (`qa`)                                    | PROD (`main`)                             |
 | ------------------------- | ------------------------------------------ | -------------- | -------------------------------------------- | ----------------------------------------- |
-| Vercel                    | Web                                        | `VITE_API_URL` | `https://api-qa.<provider>.example.com`      | `https://api.<provider>.example.com`      |
+| Vercel                    | Web                                        | `VITE_API_URL` | `https://deploypmp-api-qa.vercel.app`        | `https://deploypmp-api.vercel.app`        |
 | Netlify                   | Web                                        | `VITE_API_URL` | Vacía: misma URL que la API                  | Vacía: misma URL que la API               |
 | AWS Amplify Gen 2         | Web                                        | `VITE_API_URL` | `https://api-qa.<provider>.example.com`      | `https://api.<provider>.example.com`      |
 | Render                    | Web (Static)                               | `VITE_API_URL` | `https://deploypmp-api-qa.onrender.com`      | `https://deploypmp-api-prod.onrender.com` |
@@ -47,7 +47,8 @@ Este documento define las variables de entorno de build y runtime para `apps/web
 | DigitalOcean App Platform | API                                  | `HOST`                                       | `0.0.0.0`                                | `0.0.0.0`                                 |
 | DigitalOcean App Platform | API                                  | `PORT`                                       | Inyectado por DigitalOcean               | Inyectado por DigitalOcean                |
 | DigitalOcean App Platform | API                                  | `CORS_ORIGIN`                                | `https://deploymp-qa.ondigitalocean.app` | `https://deploymp.ondigitalocean.app`     |
-| Vercel                    | Web (no hospeda `apps/api` stateful) | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                       |
+| Vercel                    | API (Vercel Function)                | `APP_ENV`                                    | `qa`                                     | `prod`                                    |
+| Vercel                    | API (Vercel Function)                | `CORS_ORIGIN`                                | `https://deploypmp-web-qa.vercel.app`    | `https://deploypmp-web.vercel.app`        |
 | Netlify                   | API (función de Netlify)             | `APP_ENV`                                    | `qa`                                     | `prod`                                    |
 | AWS Amplify Gen 2         | Web (no hospeda `apps/api`)          | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                       |
 | Supabase                  | BaaS (no hospeda `apps/api` Fastify) | `NODE_ENV` / `PORT` / `HOST` / `CORS_ORIGIN` | N/A                                      | N/A                                       |
@@ -58,7 +59,7 @@ Los workflows de despliegue leen las URLs de cada proveedor desde **GitHub Envir
 
 | Variable                   | Entorno `qa`                                    | Entorno `production`                              | Uso                                                 |
 | -------------------------- | ----------------------------------------------- | ------------------------------------------------- | --------------------------------------------------- |
-| `VERCEL_WEB_URL`           | URL pública QA en Vercel                        | URL pública PROD en Vercel                        | Origen permitido en `CORS_ORIGIN` y smoke tests     |
+| `VERCEL_WEB_URL`           | `https://deploypmp-web-qa.vercel.app`           | `https://deploypmp-web.vercel.app`                | Alias de QA, `CORS_ORIGIN` y smoke tests            |
 | `NETLIFY_WEB_URL`          | `https://qa--<sitio>.netlify.app`               | `https://<sitio>.netlify.app`                     | Smoke tests                                         |
 | `AMPLIFY_WEB_URL`          | URL pública QA en Amplify                       | URL pública PROD en Amplify                       | Origen permitido en `CORS_ORIGIN` y smoke tests     |
 | `RENDER_API_URL`           | URL API QA en Render                            | URL API PROD en Render                            | `VITE_API_URL` en build del frontend y healthchecks |
@@ -74,11 +75,19 @@ Los workflows de despliegue leen las URLs de cada proveedor desde **GitHub Envir
 | `SUPABASE_WEB_URL`         | URL en Netlify de la web QA                     | URL en Netlify de la web PROD                     | `CORS_ORIGIN` de la función y smoke tests           |
 | `SUPABASE_PROJECT_REF`     | Referencia del proyecto QA                      | Referencia del proyecto PROD                      | Despliegue de la función                            |
 | `SUPABASE_NETLIFY_SITE_ID` | Sitio de Netlify QA                             | Sitio de Netlify PROD                             | Despliegue de la web                                |
-| `VERCEL_API_URL`           | API que usa su web en QA                        | API que usa su web en PROD                        | Smoke tests                                         |
+| `VERCEL_API_URL`           | `https://deploypmp-api-qa.vercel.app`           | `https://deploypmp-api.vercel.app`                | Alias de QA y smoke tests                           |
+| `VERCEL_ORG_ID`            | Team ID de Vercel                               | Team ID de Vercel                                 | Despliegue con la CLI                               |
+| `VERCEL_API_PROJECT_ID`    | Proyecto `deploypmp-api`                        | Proyecto `deploypmp-api`                          | Despliegue de la API                                |
+| `VERCEL_WEB_PROJECT_ID`    | Proyecto `deploypmp-web`                        | Proyecto `deploypmp-web`                          | Despliegue de la web                                |
 | `NETLIFY_API_URL`          | Igual que `NETLIFY_WEB_URL`                     | Igual que `NETLIFY_WEB_URL`                       | Smoke tests                                         |
 | `NETLIFY_SITE_ID`          | El mismo sitio que PROD                         | Sitio de Netlify                                  | Despliegue de la web y la función                   |
 
 Secreto de Heroku en cada entorno: `HEROKU_API_KEY`.
+
+Vercel usa dos proyectos (`deploypmp-web` y `deploypmp-api`): QA es un despliegue Preview con
+alias fijo y PROD es el despliegue Production. `VITE_API_URL`, `APP_ENV` y `CORS_ORIGIN` se
+guardan en Vercel por entorno (Preview y Production). Necesita el secreto `VERCEL_TOKEN`. Ver
+`infra/vercel/README.md`.
 
 Netlify usa un solo sitio: QA es el alias `qa` y PROD es la URL principal. Las funciones no leen las
 variables de `netlify.toml`, por eso `APP_ENV` se pasa con `--env` en cada despliegue. Necesita el
