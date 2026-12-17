@@ -5,7 +5,7 @@ export const PLATFORMS: Platform[] = [
     slug: "vercel",
     name: "Vercel",
     category: "Frontend",
-    tagline: "Despliegue frontend con experiencia de desarrollo cuidada.",
+    tagline: "Despliegue frontend con una vista previa por cada cambio.",
     philosophy:
       "Acerca el despliegue al flujo de trabajo del frontend: cada cambio puede generar una vista previa y la infraestructura escala bajo demanda.",
     bestFor:
@@ -56,11 +56,11 @@ export const PLATFORMS: Platform[] = [
     slug: "netlify",
     name: "Netlify",
     category: "Frontend",
-    tagline: "Plataforma web con workflows de deploy y edge.",
+    tagline: "Sitios y apps web con deploy continuo y funciones en el edge.",
     philosophy:
       "Automatiza el ciclo de vida de un sitio moderno integrando build, deploy, distribución y funciones en un mismo flujo.",
     bestFor: "Sitios estáticos, Jamstack, documentación y equipos que priorizan deploy previews.",
-    notFor: "Equipos que necesitan desplegar su propia imagen Docker.",
+    notFor: "Equipos que necesitan desplegar su propia imagen Docker o un servidor siempre encendido.",
     rules: [
       "Todo se paga con créditos: 15 por deploy a producción y 20 por GB transferido.",
       "Al agotar los 300 créditos gratis, todos los sitios se pausan hasta el siguiente ciclo.",
@@ -158,7 +158,7 @@ export const PLATFORMS: Platform[] = [
     slug: "railway",
     name: "Railway",
     category: "PaaS",
-    tagline: "Despliegue basado en proyectos y consumo.",
+    tagline: "Servicios agrupados por proyecto y pago según el consumo.",
     philosophy:
       "Prioriza llevar una aplicación de código a un entorno desplegado rápidamente y cobrar según los recursos consumidos.",
     bestFor:
