@@ -29,7 +29,18 @@ describe("ComparisonTable", () => {
 
     const table = screen.getByRole("table", { name: "Comparativa de plataformas de despliegue" });
     const headers = within(table).getAllByRole("columnheader").map((th) => th.textContent);
-    expect(headers).toEqual(["Plataforma", "Categoría", "Nivel gratis", "Precio base*", "Docker", "Ideal para"]);
+    expect(headers).toEqual([
+      "Plataforma",
+      "Categoría",
+      "Frontend",
+      "Backend",
+      "Base de datos",
+      "Almacenamiento",
+      "Docker",
+      "Serverless",
+      "Plan gratis",
+      "Precio base*"
+    ]);
     expect(within(table).getAllByRole("row")).toHaveLength(SAMPLE_PLATFORMS.length + 1);
   });
 

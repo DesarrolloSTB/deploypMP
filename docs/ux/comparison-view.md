@@ -26,23 +26,21 @@ Goal: help the user understand the 8 platforms and compare them quickly.
 |                                                                          |
 | +-------------+ +-------------+ +-------------+ +-------------+          |
 | | VE (Front.) | | NE (Front.) | | RE (PaaS)   | | RA (PaaS)   |          |
-| | <Vercel>    | | <Netlify>   | | <Render>    | | ...         |          |
+| | Vercel      | | Netlify     | | Render      | | ...         |          |
 | | tagline     | | tagline     | | tagline     | |             |          |
-| | Su filosofía| | ...         | | ...         | |             |          |
-| | Cuándo ...  | |             | |             | |             |          |
-| | Desde 20 US$| |             | |             | |             |          |
-| | <Ver precios| |             | |             | |             |          |
-| |  oficiales> | |             | |             | |             |          |
+| | Cuándo ...  | | ...         | | ...         | |             |          |
+| | <Ver        | |             | |             | |             |          |
+| |  detalles>  | |             | |             | |             |          |
 | +-------------+ +-------------+ +-------------+ +-------------+          |
 | ... 2 rows of 4 cards ...                                                |
 +--------------------------------------------------------------------------+
 | 02 / COMPARATIVA                                                         |
 | <h2> Capacidades de un vistazo.                                          |
 | +----------------------------------------------------------------------+ |
-| | Plataforma | Categoría | Gratis | Precio base | Docker | Ideal para  | |
-| |------------|-----------|--------|-------------|--------|-------------| |
-| | <Vercel>   | (Frontend)| Sí     | 20 US$ / mes| No     | Aplicac...  | |
-| | <Render>   | (PaaS)    | Sí     | 7 US$ / mes | Sí     | APIs, a...  | |
+| | Plataforma | Categoría | Frontend | Backend | ... 5 more | Precio   | |
+| |------------|-----------|----------|---------|------------|----------| |
+| | <Vercel>   | (Frontend)| Sí       | Sí      | ...        | 20 US$   | |
+| | <Render>   | (PaaS)    | Sí       | Sí      | ...        | 7 US$    | |
 | | ...                                                                  | |
 | +----------------------------------------------------------------------+ |
 | Plataforma and Precio base headers sort the rows (aria-sort, DEP-71)     |
@@ -72,7 +70,7 @@ Goal: help the user understand the 8 platforms and compare them quickly.
 | (Cloud) (Backend as a Service)     |   chips wrap to new lines
 | +--------------------------------+ |
 | | VE (Frontend)                  | |   1 card per row
-| | <h3><Vercel>                   | |
+| | <h3> Vercel                    | |
 | | ...                            | |
 | +--------------------------------+ |
 | ... 8 cards ...                    |
@@ -96,8 +94,8 @@ Goal: help the user understand the 8 platforms and compare them quickly.
 | Filters in the URL (DEP-70) | `category`, `maxMonthlyUsd`, `supportsDocker`, `freeTier` are sent to `GET /api/platforms`; `q` filters in the browser; all of them are kept in the URL, e.g. `/?category=PaaS&maxMonthlyUsd=10&supportsDocker=true` |
 | Sorting (DEP-71) | "Plataforma" and "Precio base" headers are buttons; first click ascending, second descending; `aria-sort` on the active header; kept in the URL as `?sort=name\|price&dir=asc\|desc` |
 | Result count | "N plataformas" with `aria-live="polite"`; "Limpiar filtros" is disabled when no filter is active |
-| Cards | Name is the link to `/platforms/:slug`; badge color by category (DEP-67) |
-| Table | `ComparisonTable` component (DEP-69): caption, `th scope="col"`, platform name in `th scope="row"` links to `/platforms/:slug`; columns Plataforma, Categoría, Nivel gratis, Precio base, Docker, Ideal para; follows the search and category filters; empty text "No hay plataformas que coincidan con tus filtros." |
+| Cards | What it is and when to choose it; "Ver detalles" links to `/platforms/:slug`; badge color by category (DEP-67) |
+| Table | `ComparisonTable` component (DEP-69): caption, `th scope="col"`, platform name in `th scope="row"` links to `/platforms/:slug`; columns Plataforma, Categoría, one per feature (`src/lib/features.ts`) and Precio base; follows the search and category filters; empty text "No hay plataformas que coincidan con tus filtros." |
 | Loading | "Cargando plataformas..." (see [states.md](states.md)) |
 | Error | "No se pudieron cargar las plataformas." with "Reintentar" |
 | Empty | "No hay plataformas que coincidan con tu búsqueda." |

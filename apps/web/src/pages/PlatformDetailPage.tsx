@@ -5,20 +5,10 @@ import { CategoryBadge } from "../components/CategoryBadge";
 import { ErrorState, LoadingState } from "../components/Status";
 import { ApiError, fetchPlatform } from "../lib/api";
 import { canRetry, errorMessage } from "../lib/errors";
+import { FEATURE_LABELS } from "../lib/features";
 import { formatDate, formatUsd, formatUsdRate } from "../lib/format";
 import { NotFoundPage } from "./NotFoundPage";
 import "./PlatformDetailPage.css";
-
-/** Labels of the feature flags, in the order they are shown. */
-export const FEATURE_LABELS: [keyof Platform["features"], string][] = [
-  ["frontend", "Frontend"],
-  ["backend", "Backend"],
-  ["database", "Base de datos"],
-  ["storage", "Almacenamiento"],
-  ["docker", "Docker"],
-  ["serverless", "Serverless"],
-  ["freeTier", "Plan gratis"]
-];
 
 /**
  * Text for an included amount and its extra price (DEP-78 content review):
