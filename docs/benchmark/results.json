@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16T20:00:44.491Z",
+  "date": "2026-12-17T02:20:09.627Z",
   "settings": {
     "connections": 10,
     "durationSeconds": 30,
@@ -14,13 +14,36 @@
   "results": [
     {
       "slug": "heroku",
-      "coldStartMs": 991,
-      "requests": 4425,
-      "p50Ms": 165,
-      "p95Ms": 337,
+      "region": "us",
+      "coldStartMs": 421,
+      "requests": 8369,
+      "p50Ms": 89,
+      "p95Ms": 176,
       "errorRate": 0,
-      "deploySeconds": 129,
+      "deploySeconds": 97,
       "monthlyUsd": 14
+    },
+    {
+      "slug": "supabase",
+      "region": "us-east-1",
+      "coldStartMs": 663,
+      "requests": 5789,
+      "p50Ms": 137,
+      "p95Ms": 210,
+      "errorRate": 0,
+      "deploySeconds": 69,
+      "monthlyUsd": 25
+    },
+    {
+      "slug": "render",
+      "region": "oregon",
+      "coldStartMs": 732,
+      "requests": 4036,
+      "p50Ms": 192,
+      "p95Ms": 407,
+      "errorRate": 0,
+      "deploySeconds": 21,
+      "monthlyUsd": 19.26
     }
   ]
 }
