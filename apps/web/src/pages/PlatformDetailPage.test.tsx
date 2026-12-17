@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { makePlatform } from "../test/platforms";
+import { makePlatform, SAMPLE_PLATFORMS } from "../test/platforms";
 import { PlatformDetailPage, usageText } from "./PlatformDetailPage";
 
 const render404 = () =>
@@ -73,6 +73,53 @@ describe("PlatformDetailPage", () => {
     fail = false;
     await userEvent.click(within(alert).getByRole("button", { name: "Reintentar" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Render" })).toBeTruthy();
+  });
+
+  it("renders host landing mode without back link and shows comparison table at the end", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/api/platforms/render")) {
+        return new Response(JSON.stringify({ data: PLATFORM }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ data: SAMPLE_PLATFORMS }), { status: 200 });
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route path="/" element={<PlatformDetailPage slug="render" isHostLanding />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const heading = await screen.findByRole("heading", { level: 1, name: "Render" });
+    expect(heading.className).toContain("detail-title-host");
+    expect(screen.queryByRole("link", { name: /Volver a plataformas/ })).toBeNull();
+
+    const table = await screen.findByRole("table", { name: "Comparativa de plataformas de despliegue" });
+    const renderRow = within(table).getByRole("rowheader", { name: "Render" }).closest("tr")!;
+    expect(renderRow.getAttribute("aria-current")).toBe("true");
+  });
+
+  it("keeps showing the platform detail if fetching the comparison list fails", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/api/platforms/render")) {
+        return new Response(JSON.stringify({ data: PLATFORM }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ error: "Error" }), { status: 500 });
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route path="/" element={<PlatformDetailPage slug="render" isHostLanding />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Render" })).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });
 

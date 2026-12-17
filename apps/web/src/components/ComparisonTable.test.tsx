@@ -98,4 +98,15 @@ describe("ComparisonTable", () => {
     await user.keyboard("{Enter}");
     expect(rowNames()[0]).toBe("Railway");
   });
+
+  it("highlights the matching platform row when highlight is provided", () => {
+    renderTable(<ComparisonTable platforms={SAMPLE_PLATFORMS} highlight="render" />);
+
+    const renderRow = screen.getByRole("rowheader", { name: "Render" }).closest("tr")!;
+    const vercelRow = screen.getByRole("rowheader", { name: "Vercel" }).closest("tr")!;
+    expect(renderRow.className).toContain("comparison-row-highlight");
+    expect(renderRow.getAttribute("aria-current")).toBe("true");
+    expect(vercelRow.className).not.toContain("comparison-row-highlight");
+    expect(vercelRow.getAttribute("aria-current")).toBeNull();
+  });
 });

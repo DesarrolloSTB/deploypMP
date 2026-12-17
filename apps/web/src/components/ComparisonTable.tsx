@@ -11,6 +11,8 @@ export const EMPTY_TABLE_MESSAGE = "No hay plataformas que coincidan con tus fil
 interface ComparisonTableProps {
   platforms: Platform[];
   caption?: string;
+  /** Optional platform slug whose row should be visually highlighted. */
+  highlight?: string;
   /** Current sort. Without it the rows keep the order they arrive in. */
   sort?: SortState;
   /** When given, the "Plataforma" and "Precio base" headers become sort buttons. */
@@ -30,6 +32,7 @@ const SORT_ICON = { ascending: "\u2191", descending: "\u2193", none: "\u2195" } 
 export function ComparisonTable({
   platforms,
   caption = "Comparativa de plataformas de despliegue",
+  highlight,
   sort,
   onSortChange
 }: ComparisonTableProps) {
@@ -71,22 +74,29 @@ export function ComparisonTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((platform) => (
-            <tr key={platform.slug}>
-              <th scope="row">
-                <Link className="row-link" to={`/platforms/${platform.slug}`}>
-                  {platform.name}
-                </Link>
-              </th>
-              <td><CategoryBadge category={platform.category} /></td>
-              {FEATURE_LABELS.map(([key]) => (
-                <td key={key}><YesNo value={platform.features[key]} /></td>
-              ))}
-              <td className="table-price">
-                {formatUsd(platform.pricing.productionMonthlyUsd)} / mes
-              </td>
-            </tr>
-          ))}
+          {rows.map((platform) => {
+            const isHighlighted = highlight === platform.slug;
+            return (
+              <tr
+                key={platform.slug}
+                className={isHighlighted ? "comparison-row-highlight" : undefined}
+                aria-current={isHighlighted ? "true" : undefined}
+              >
+                <th scope="row">
+                  <Link className="row-link" to={`/platforms/${platform.slug}`}>
+                    {platform.name}
+                  </Link>
+                </th>
+                <td><CategoryBadge category={platform.category} /></td>
+                {FEATURE_LABELS.map(([key]) => (
+                  <td key={key}><YesNo value={platform.features[key]} /></td>
+                ))}
+                <td className="table-price">
+                  {formatUsd(platform.pricing.productionMonthlyUsd)} / mes
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

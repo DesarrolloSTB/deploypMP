@@ -13,6 +13,10 @@
   margin-bottom: var(--space-2);
 }
 
+.detail-header .detail-title-host {
+  font-size: clamp(44px, 6vw, 68px);
+}
+
 .detail-tagline {
   margin: 0;
   color: var(--color-text-muted);
@@ -160,6 +164,11 @@
 
 .detail-actions {
   display: flex;
+}
+
+.detail-comparison {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-soft);
 }
 
 @media (max-width: 640px) {
