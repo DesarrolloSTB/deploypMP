@@ -17,6 +17,9 @@ services:
       - key: NODE_ENV
         value: production
         scope: RUN_TIME
+      - key: CORS_ORIGIN
+        value: https://deploypmp-prod-sjmpq.ondigitalocean.app,https://deploypmp.amplify.app
+        scope: RUN_TIME
 
 static_sites:
   - name: web
