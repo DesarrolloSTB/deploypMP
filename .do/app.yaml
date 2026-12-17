@@ -28,9 +28,8 @@ static_sites:
     output_dir: apps/web/dist
     catchall_document: index.html
     envs:
-      # Reemplazar tras crear la app una vez: ver infra/digitalocean/README.md
       - key: VITE_API_URL
-        value: https://deploypmp-prod-CHANGE_ME.ondigitalocean.app
+        value: https://deploypmp-prod-sjmpq.ondigitalocean.app
         scope: BUILD_TIME
 
 ingress:
