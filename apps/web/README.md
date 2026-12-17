@@ -173,6 +173,29 @@ El estimador tiene dos modos (radio "Modo"):
 - Los montos del estimador usan 2 decimales (`formatUsd(valor, 2)`), así las filas suman el total.
 - Por debajo de 480px la tabla del desglose se muestra como tarjetas, una por entorno, sin scroll horizontal.
 
+## Detalle de plataforma
+
+`/platforms/:id` (`src/pages/PlatformDetailPage.tsx`, estilos en
+`PlatformDetailPage.css`) carga `GET /api/platforms/:id` y muestra todo lo que
+trae el catálogo de `@deploypmp/core-data`, sin textos de relleno:
+
+| Bloque | Campo del catálogo |
+| --- | --- |
+| Categoría, nombre y frase | `category` (badge), `name` (`h1`), `tagline` |
+| Su filosofía | `philosophy` |
+| Cuándo elegirla / Cuándo no elegirla | `bestFor` / `notFor` |
+| Reglas que debes conocer | `rules` |
+| Fortalezas / Compromisos | `strengths` / `tradeoffs` |
+| Precios | `pricing`: Hobby, Producción, modelo, cómputo, ancho de banda y minutos incluidos con su precio extra, `caveat` |
+| Fuente | `pricing.officialUrl` (se abre en otra pestaña) y la fecha `pricing.checkedAt` |
+| Qué incluye | `features` (Sí / No; el lector de pantalla oye "sí" o "no") |
+
+- Si la API responde 404 (por ejemplo `/platforms/unknown`), se muestra la
+  página "Plataforma no encontrada." con un enlace a todas las plataformas.
+- Si la API falla (sin conexión o 5xx), aparece el error con "Reintentar".
+- Cada bloque es una `section` con su `h2`, así el lector de pantalla puede
+  saltar entre ellos.
+
 ## Tests
 
 Los tests usan Vitest con `jsdom` y Testing Library (`vitest.config.ts`,
@@ -188,6 +211,7 @@ preparación en `src/test/setup.ts`, datos de prueba en `src/test/platforms.ts`)
 | `src/lib/estimate-form.test.ts` | Reglas del formulario del estimador (campos obligatorios, límites, entero, entornos, 2 a 8 plataformas), cuerpos de `POST /api/estimate`, errores 400 por campo |
 | `src/components/EstimateBreakdown.test.tsx` | Tabla del desglose: columnas, una fila por entorno, fila "Plan base" y total |
 | `src/pages/EstimatePage.test.tsx` | Campos con label, errores en línea sin llamar a la API, envío con total y desglose, error 400 junto al campo, error 500 con "Reintentar", modo comparar ordenado de la más barata a la más cara |
+| `src/pages/PlatformDetailPage.test.tsx` | Detalle con filosofía, cuándo elegirla y cuándo no, fuente de precios; 404 muestra "Plataforma no encontrada."; error 500 con "Reintentar"; textos de uso incluido |
 
 La página principal y el estimador se prueban con una API falsa (`fetch`
 simulado; la del estimador está en `src/test/estimates.ts`), así que no hace
