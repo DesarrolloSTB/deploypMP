@@ -1,29 +1,48 @@
 # Platform detail view (`/platforms/:id`)
 
-Page: `apps/web/src/pages/PlatformDetailPage.tsx`.
-Goal: explain one platform: what it is, its philosophy and when to choose it.
+Page: `apps/web/src/pages/PlatformDetailPage.tsx` (styles in `PlatformDetailPage.css`).
+Goal: explain one platform: what it is, its philosophy, when to choose it and when not,
+its rules, prices and where the prices come from (DEP-76).
+Data: `GET /api/platforms/:id`. All copy comes from `@deploypmp/core-data`.
 
 ## Desktop (1280px)
 
 ```text
 +--------------------------------------------------------------------------+
 | <<- Volver a plataformas>                                                |
-|                                                                          |
 | +----------------------------------------------------------------------+ |
-| | (Frontend)                                                           | |
-| | <h1> Vercel                                                          | |
-| | Tagline of the platform                                              | |
+| | (PaaS)                                                               | |
+| | <h1> Render                                                          | |
+| | tagline                                                              | |
 | |                                                                      | |
-| | <h4> Su filosofía                                                    | |
-| | Paragraph from the catalog...                                        | |
+| | <h2> Su filosofía                                                    | |
+| | philosophy                                                           | |
 | |                                                                      | |
-| | <h4> Cuándo elegirla                                                 | |
-| | Paragraph from the catalog...                                        | |
+| | +-----------------------------+ +----------------------------------+ | |
+| | | <h2> Cuándo elegirla        | | <h2> Cuándo no elegirla          | | |
+| | | bestFor (green)             | | notFor (red)                     | | |
+| | +-----------------------------+ +----------------------------------+ | |
 | |                                                                      | |
-| | Desde  20 US$  / mes - producción                                    | |
-| | <Ver precios oficiales>   (opens the provider site in a new tab)     | |
+| | <h2> Reglas que debes conocer                                        | |
+| | - rules[]                                                            | |
+| |                                                                      | |
+| | <h2> Fortalezas               <h2> Compromisos                       | |
+| | - strengths[]                 - tradeoffs[]                          | |
+| |----------------------------------------------------------------------| |
+| | <h2> Precios                                                         | |
+| | Hobby 0 US$ / mes      Producción 7 US$ / mes                        | |
+| | Modelo            pricing.model                                      | |
+| | Cómputo           usage.compute                                      | |
+| | Ancho de banda    5 GB incluidos, luego 0,15 US$ por GB              | |
+| | Minutos de build  500 minutos incluidos, luego 0,005 US$ por minuto  | |
+| | Ten en cuenta     pricing.caveat                                     | |
+| | Fuente: <Ver precios oficiales>  Revisado el 16 dic 2026             | |
+| |                                                                      | |
+| | <h2> Qué incluye                                                     | |
+| | (Frontend) (Backend) (Base de datos) ... (-Serverless-)              | |
+| |                                                                      | |
+| | [Estimar costos]                                                     | |
 | +----------------------------------------------------------------------+ |
-| (planned, DEP-76/DEP-77: strengths, trade-offs and decision guide)       |
 +--------------------------------------------------------------------------+
 ```
 
@@ -33,15 +52,16 @@ Goal: explain one platform: what it is, its philosophy and when to choose it.
 +------------------------------------+
 | <<- Volver a plataformas>          |
 | +--------------------------------+ |
-| | (Frontend)                     | |
-| | <h1> Vercel                    | |
-| | Tagline...                     | |
-| | <h4> Su filosofía              | |
-| | Paragraph...                   | |
-| | <h4> Cuándo elegirla           | |
-| | Paragraph...                   | |
-| | Desde 20 US$ / mes - producción| |
-| | <Ver precios oficiales>        | |
+| | (PaaS)                         | |
+| | <h1> Render                    | |
+| | tagline                        | |
+| | Su filosofía                   | |
+| | [Cuándo elegirla]              | |   the two-column blocks
+| | [Cuándo no elegirla]           | |   become one column
+| | Reglas, Fortalezas, Compromisos| |   under 640px
+| | Precios (label above value)    | |
+| | Qué incluye (chips wrap)       | |
+| | [Estimar costos]               | |
 | +--------------------------------+ |
 +------------------------------------+
 ```
@@ -51,20 +71,25 @@ Goal: explain one platform: what it is, its philosophy and when to choose it.
 | Block | Notes |
 | --- | --- |
 | Back link | Always visible, also during loading and error |
-| Title | Platform name is the page `h1` |
+| Title | Platform name is the page `h1`; each block is a `section` with an `h2` |
+| Source link | Opens the provider page in a new tab; screen readers hear "(se abre en una pestaña nueva)" |
+| Features | Chips with check or dash; the dash ones are struck through; screen readers hear "sí" / "no" |
 | Loading | "Cargando plataforma..." |
-| Error | "No se pudo mostrar la plataforma."; "Reintentar" only for network or 5xx errors (an unknown slug returns 404, no retry) |
+| Error | "No se pudo mostrar la plataforma." with "Reintentar" for network or 5xx errors |
+| Unknown platform | The API answers 404 and the page shows "Plataforma no encontrada." (below) |
 
-## Not found page (`*`)
+## Not found page
+
+Used for unknown routes (`*`) and for unknown platforms.
 
 ```text
 +------------------------------------+
 | ERROR 404                          |
-| <h1> Página no encontrada.         |
-| La dirección que buscas no existe  |
-| o cambió de lugar.                 |
-| [Volver al inicio]                 |
-+------------------------------------+
+| <h1> Página no encontrada.         |   unknown platform:
+| La dirección que buscas no existe  |   "Plataforma no encontrada."
+| o cambió de lugar.                 |   No existe una plataforma con el
+| [Volver al inicio]                 |   identificador "x".
++------------------------------------+   [Ver todas las plataformas]
 ```
 
 Same layout at 1280px and 360px.

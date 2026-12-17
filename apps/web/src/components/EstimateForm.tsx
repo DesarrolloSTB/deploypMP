@@ -1,9 +1,12 @@
 import { useRef, type FormEvent } from "react";
 import type { Environment, Platform } from "@deploypmp/core-data";
 import {
+  COMPARE_LIMITS,
   ENVIRONMENT_LABELS,
   LIMITS,
+  MODE_LABELS,
   type EstimateField,
+  type EstimateMode,
   type EstimateFormErrors,
   type EstimateFormValues
 } from "../lib/estimate-form";
@@ -18,7 +21,7 @@ interface EstimateFormProps {
   onSubmit: () => void;
 }
 
-const FIELD_ORDER: EstimateField[] = ["platformId", "instances", "bandwidthGb", "buildMinutes", "environments"];
+const FIELD_ORDER: EstimateField[] = ["platformId", "platformIds", "instances", "bandwidthGb", "buildMinutes", "environments"];
 const errorId = (field: EstimateField) => `estimate-${field}-error`;
 
 function FieldError({ field, errors }: { field: EstimateField; errors: EstimateFormErrors }) {
@@ -45,6 +48,14 @@ export function EstimateForm({ platforms, values, errors, submitting, onChange, 
     set("environments", (["qa", "prod"] as Environment[]).filter((item) => next.includes(item)));
   };
 
+  const togglePlatform = (slug: string, checked: boolean) => {
+    const next = checked ? [...values.platformIds, slug] : values.platformIds.filter((item) => item !== slug);
+    // Keep the same order as the platform list.
+    set("platformIds", platforms.map((platform) => platform.slug).filter((item) => next.includes(item)));
+  };
+
+  const compareFull = values.platformIds.length >= COMPARE_LIMITS.max;
+
   const a11y = (field: EstimateField) => ({
     "aria-invalid": errors[field] ? true : undefined,
     "aria-describedby": errors[field] ? errorId(field) : undefined
@@ -62,25 +73,71 @@ export function EstimateForm({ platforms, values, errors, submitting, onChange, 
 
   return (
     <form ref={formRef} className="estimate-form" noValidate onSubmit={handleSubmit}>
-      <div className="form-field">
-        <label htmlFor="estimate-platform">Plataforma</label>
-        <select
-          id="estimate-platform"
-          data-field="platformId"
-          value={values.platformId}
-          onChange={(event) => set("platformId", event.target.value)}
-          required
-          {...a11y("platformId")}
-        >
-          <option value="">Elige una plataforma</option>
-          {platforms.map((platform) => (
-            <option key={platform.slug} value={platform.slug}>
-              {platform.name}
-            </option>
+      <fieldset className="form-field mode-fieldset">
+        <legend>Modo</legend>
+        <div className="mode-switch">
+          {(Object.keys(MODE_LABELS) as EstimateMode[]).map((mode) => (
+            <label key={mode} className={`mode-option${values.mode === mode ? " selected" : ""}`}>
+              <input
+                type="radio"
+                name="estimate-mode"
+                value={mode}
+                checked={values.mode === mode}
+                onChange={() => set("mode", mode)}
+              />
+              {MODE_LABELS[mode]}
+            </label>
           ))}
-        </select>
-        <FieldError field="platformId" errors={errors} />
-      </div>
+        </div>
+      </fieldset>
+
+      {values.mode === "single" ? (
+        <div className="form-field">
+          <label htmlFor="estimate-platform">Plataforma</label>
+          <select
+            id="estimate-platform"
+            data-field="platformId"
+            value={values.platformId}
+            onChange={(event) => set("platformId", event.target.value)}
+            required
+            {...a11y("platformId")}
+          >
+            <option value="">Elige una plataforma</option>
+            {platforms.map((platform) => (
+              <option key={platform.slug} value={platform.slug}>
+                {platform.name}
+              </option>
+            ))}
+          </select>
+          <FieldError field="platformId" errors={errors} />
+        </div>
+      ) : (
+        <fieldset className="form-field compare-fieldset" {...a11y("platformIds")}>
+          <legend>Plataformas a comparar</legend>
+          <p className="field-hint" id="estimate-compare-count">
+            {values.platformIds.length} de {COMPARE_LIMITS.max} seleccionadas (mínimo {COMPARE_LIMITS.min}).
+          </p>
+          <div className="compare-options">
+            {platforms.map((platform, index) => {
+              const checked = values.platformIds.includes(platform.slug);
+              return (
+                <label key={platform.slug} className="compare-option">
+                  <input
+                    type="checkbox"
+                    data-field={index === 0 ? "platformIds" : undefined}
+                    checked={checked}
+                    disabled={!checked && compareFull}
+                    onChange={(event) => togglePlatform(platform.slug, event.target.checked)}
+                    aria-invalid={errors.platformIds ? true : undefined}
+                  />
+                  {platform.name}
+                </label>
+              );
+            })}
+          </div>
+          <FieldError field="platformIds" errors={errors} />
+        </fieldset>
+      )}
 
       <div className="form-field">
         <label htmlFor="estimate-instances">Instancias</label>
@@ -157,7 +214,7 @@ export function EstimateForm({ platforms, values, errors, submitting, onChange, 
       </fieldset>
 
       <button type="submit" className="button button-primary estimate-submit" disabled={submitting}>
-        {submitting ? "Calculando..." : "Calcular estimación"}
+        {submitting ? "Calculando..." : values.mode === "compare" ? "Comparar costos" : "Calcular estimación"}
       </button>
     </form>
   );
