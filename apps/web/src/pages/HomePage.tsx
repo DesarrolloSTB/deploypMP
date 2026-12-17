@@ -204,10 +204,6 @@ export function HomePage() {
               onSortChange={(sort) => updateFilters({ ...filters, q: search, sort })}
             />
           )}
-          <p className="table-footnote">
-            * Precio de entrada orientativo en USD. No representa una cotización;
-            consulta el sitio oficial para límites, consumo e impuestos.
-          </p>
         </div>
       </section>
     </>

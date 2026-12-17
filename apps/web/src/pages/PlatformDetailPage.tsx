@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Platform } from "@deploypmp/core-data";
 import { CategoryBadge } from "../components/CategoryBadge";
+import { PlatformComparison } from "../components/PlatformComparison";
 import { ErrorState, LoadingState } from "../components/Status";
 import { ApiError, fetchPlatform } from "../lib/api";
 import { canRetry, errorMessage } from "../lib/errors";
-import { FEATURE_LABELS } from "../lib/features";
 import { formatDate, formatUsd, formatUsdRate } from "../lib/format";
 import { NotFoundPage } from "./NotFoundPage";
 import "./PlatformDetailPage.css";
@@ -23,7 +23,7 @@ export function usageText(included: number, unit: "GB" | "minutos", extraUsd: nu
 }
 
 function PlatformDetail({ platform }: { platform: Platform }) {
-  const { pricing, features } = platform;
+  const { pricing } = platform;
 
   return (
     <article className="platform-detail" aria-labelledby="platform-title">
@@ -32,8 +32,17 @@ function PlatformDetail({ platform }: { platform: Platform }) {
         <h1 className="detail-title" id="platform-title">
           {platform.name}
         </h1>
-        <p className="detail-tagline">{platform.tagline}</p>
       </header>
+
+      <section className="detail-block" aria-labelledby="detail-what">
+        <h2 id="detail-what">Qué es</h2>
+        <p>{platform.whatIs}</p>
+      </section>
+
+      <section className="detail-block" aria-labelledby="detail-how">
+        <h2 id="detail-how">Cómo funciona</h2>
+        <p>{platform.howItWorks}</p>
+      </section>
 
       <section className="detail-block detail-philosophy" aria-labelledby="detail-philosophy">
         <h2 id="detail-philosophy">Su filosofía</h2>
@@ -124,19 +133,6 @@ function PlatformDetail({ platform }: { platform: Platform }) {
         </p>
       </section>
 
-      <section className="detail-block" aria-labelledby="detail-features">
-        <h2 id="detail-features">Qué incluye</h2>
-        <ul className="detail-features">
-          {FEATURE_LABELS.map(([key, label]) => (
-            <li key={key} className={features[key] ? "yes" : "no"}>
-              <span aria-hidden="true">{features[key] ? "✓" : "–"}</span>
-              {label}
-              <span className="sr-only">: {features[key] ? "sí" : "no"}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <div className="detail-actions">
         <Link className="button button-primary" to="/estimate">
           Estimar costos
@@ -183,21 +179,24 @@ export function PlatformDetailPage() {
   }
 
   return (
-    <section className="section detail-section">
-      <Link className="text-link back-link" to="/">
-        <span aria-hidden="true">←</span> Volver a plataformas
-      </Link>
+    <>
+      <section className="section detail-section">
+        <Link className="text-link back-link" to="/">
+          <span aria-hidden="true">←</span> Volver a plataformas
+        </Link>
 
-      {loading && <LoadingState message="Cargando plataforma..." />}
-      {!loading && error !== null && (
-        <ErrorState
-          title="No se pudo mostrar la plataforma."
-          message={errorMessage(error)}
-          onRetry={canRetry(error) ? () => setReloadKey((key) => key + 1) : undefined}
-        />
-      )}
+        {loading && <LoadingState message="Cargando plataforma..." />}
+        {!loading && error !== null && (
+          <ErrorState
+            title="No se pudo mostrar la plataforma."
+            message={errorMessage(error)}
+            onRetry={canRetry(error) ? () => setReloadKey((key) => key + 1) : undefined}
+          />
+        )}
 
-      {platform && <PlatformDetail platform={platform} />}
-    </section>
+        {platform && <PlatformDetail platform={platform} />}
+      </section>
+      {platform && <PlatformComparison slug={platform.slug} />}
+    </>
   );
 }
