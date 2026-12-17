@@ -109,12 +109,20 @@ desarrollo local y está excluido de Git.
 
 ## QA y producción
 
-- `qa`: rama y entorno de validación; construye con `pnpm build` y `VITE_API_URL` apuntando a la API QA.
-- `main`: rama de producción; construye con `pnpm build` y `VITE_API_URL` apuntando a la API PROD.
-- El workflow `.github/workflows/ci.yml` ejecuta la comprobación de tipos y el
-  build en pull requests y pushes a ambas ramas.
-- Configura las URLs de API, dominios, variables y despliegues en cada hosting.
-  El workflow valida el código, pero no publica automáticamente en un proveedor.
+| Entorno | Rama   | Workflow                            | GitHub Environment |
+| ------- | ------ | ----------------------------------- | ------------------ |
+| QA      | `qa`   | `.github/workflows/deploy-qa.yml`   | `qa`               |
+| PROD    | `main` | `.github/workflows/deploy-prod.yml` | `production`       |
+
+- `.github/workflows/ci.yml` ejecuta lint, tipos, tests y build en cada pull
+  request y push a `qa` y `main`.
+- Después de CI, `.github/workflows/deploy-provider.yml` despliega en los 8
+  proveedores en paralelo y comprueba `<API>/health` y la web de cada uno.
+- Cada proveedor lee sus URLs de las variables `<PROVEEDOR>_API_URL` y
+  `<PROVEEDOR>_WEB_URL` del GitHub Environment; los tokens son secretos del
+  environment. El detalle está en [infra/ENVIRONMENTS.md](infra/ENVIRONMENTS.md).
+- El environment `production` pide la aprobación de un revisor antes de
+  desplegar. El flujo de ramas está en [docs/branching.md](docs/branching.md).
 
 ## API
 
