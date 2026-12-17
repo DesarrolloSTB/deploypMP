@@ -26,6 +26,8 @@ export const PlatformSchema = z.object({
   name: z.string().min(1),
   category: PlatformCategorySchema,
   tagline: z.string().min(1),
+  whatIs: z.string().min(1),
+  howItWorks: z.string().min(1),
   philosophy: z.string().min(1),
   bestFor: z.string().min(1),
   notFor: z.string().min(1),

@@ -16,6 +16,9 @@ import {
   writeFilters,
   type UrlFilters
 } from "../lib/filters";
+import { findHost } from "../lib/host";
+
+const host = findHost(window.location.hostname);
 
 export function HomePage() {
   const [platforms, setPlatforms] = useState<Platform[]>([]);
@@ -117,13 +120,16 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="intro-strip" aria-label="Resumen de la comparativa">
-        <p>
-          <strong>Una decisión de arquitectura, no solo un precio.</strong> Compara
-          filosofía, capacidades y costos de referencia en un solo lugar.
-        </p>
-        <span>DATOS CENTRALIZADOS · API FASTIFY</span>
-      </section>
+      {host && (
+        <section className="intro-strip" aria-label="Dónde está desplegada esta página">
+          <p>
+            Estás viendo el despliegue de <strong>{host.name}</strong>.
+          </p>
+          <Link className="text-link" to={`/platforms/${host.slug}`}>
+            Ver qué es, cuánto cuesta y cómo se compara <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+      )}
 
       <section className="section" id="guia" aria-labelledby="guia-title">
         <div className="section-heading">
@@ -198,10 +204,6 @@ export function HomePage() {
               onSortChange={(sort) => updateFilters({ ...filters, q: search, sort })}
             />
           )}
-          <p className="table-footnote">
-            * Precio de entrada orientativo en USD. No representa una cotización;
-            consulta el sitio oficial para límites, consumo e impuestos.
-          </p>
         </div>
       </section>
     </>

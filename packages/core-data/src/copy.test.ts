@@ -11,6 +11,8 @@ const PLACEHOLDER = /[Ll]orem|[Ii]psum|TODO|TBD|XXX|[Pp]laceholder/;
 
 const LENGTH = {
   tagline: [30, 70],
+  whatIs: [80, 120],
+  howItWorks: [80, 130],
   philosophy: [90, 160],
   bestFor: [50, 120],
   notFor: [50, 120]

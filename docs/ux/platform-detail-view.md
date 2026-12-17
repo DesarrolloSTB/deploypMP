@@ -13,7 +13,12 @@ Data: `GET /api/platforms/:id`. All copy comes from `@deploypmp/core-data`.
 | +----------------------------------------------------------------------+ |
 | | (PaaS)                                                               | |
 | | <h1> Render                                                          | |
-| | tagline                                                              | |
+| |                                                                      | |
+| | <h2> Qué es                                                          | |
+| | whatIs                                                               | |
+| |                                                                      | |
+| | <h2> Cómo funciona                                                   | |
+| | howItWorks                                                           | |
 | |                                                                      | |
 | | <h2> Su filosofía                                                    | |
 | | philosophy                                                           | |
@@ -41,9 +46,6 @@ Data: `GET /api/platforms/:id`. All copy comes from `@deploypmp/core-data`.
 | | Ten en cuenta     pricing.caveat                                     | |
 | | Fuente: <Ver precios oficiales>  Revisado el 16 dic 2026             | |
 | |                                                                      | |
-| | <h2> Qué incluye                                                     | |
-| | (Frontend) (Backend) (Base de datos) ... (-Serverless-)              | |
-| |                                                                      | |
 | | [Estimar costos]                                                     | |
 | +----------------------------------------------------------------------+ |
 +--------------------------------------------------------------------------+
@@ -57,14 +59,13 @@ Data: `GET /api/platforms/:id`. All copy comes from `@deploypmp/core-data`.
 | +--------------------------------+ |
 | | (PaaS)                         | |
 | | <h1> Render                    | |
-| | tagline                        | |
+| | Qué es, Cómo funciona          | |
 | | Su filosofía                   | |
 | | [Cuándo elegirla]              | |   the two-column blocks
 | | [Cuándo no elegirla]           | |   become one column
 | | Cómo se sube una app           | |   under 640px
 | | Reglas, Fortalezas, Compromisos| |
 | | Precios (label above value)    | |
-| | Qué incluye (chips wrap)       | |
 | | [Estimar costos]               | |
 | +--------------------------------+ |
 +------------------------------------+
@@ -77,7 +78,7 @@ Data: `GET /api/platforms/:id`. All copy comes from `@deploypmp/core-data`.
 | Back link | Always visible, also during loading and error |
 | Title | Platform name is the page `h1`; each block is a `section` with an `h2` |
 | Source link | Opens the provider page in a new tab; screen readers hear "(se abre en una pestaña nueva)" |
-| Features | Chips with check or dash; the dash ones are struck through; screen readers hear "sí" / "no" |
+| Comparison | "Frente a las demás", under the card: the table of the home page with every platform and the current row highlighted |
 | Loading | "Cargando plataforma..." |
 | Error | "No se pudo mostrar la plataforma." with "Reintentar" for network or 5xx errors |
 | Unknown platform | The API answers 404 and the page shows "Plataforma no encontrada." (below) |

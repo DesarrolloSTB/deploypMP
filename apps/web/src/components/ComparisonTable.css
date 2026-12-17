@@ -86,6 +86,11 @@
   box-shadow: 1px 0 0 var(--color-border-soft);
 }
 
+.comparison-table tr[aria-current],
+.comparison-table tr[aria-current] th:first-child {
+  background: var(--color-primary-soft);
+}
+
 .comparison-table thead th:first-child,
 .comparison-table tbody tr:hover th:first-child {
   background: var(--color-surface-muted);
