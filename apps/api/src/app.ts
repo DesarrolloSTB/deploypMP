@@ -16,10 +16,9 @@ import { ZodError } from "zod";
 import { loadConfig } from "./config.js";
 
 const VERSION = "1.0.0";
-const WEB_DIST = fileURLToPath(new URL("../../web/dist", import.meta.url));
 const PLATFORM_NOT_FOUND = { error: "Plataforma no encontrada.", statusCode: 404 };
 
-export async function buildApp(webRoot = WEB_DIST) {
+export async function buildApp(webRoot?: string) {
   const config = loadConfig();
   const app = Fastify({ logger: config.NODE_ENV !== "test" });
   const allowedOrigins = config.CORS_ORIGIN.split(",")
@@ -29,7 +28,9 @@ export async function buildApp(webRoot = WEB_DIST) {
   await app.register(cors, { origin: allowedOrigins });
 
   if (config.SERVE_STATIC) {
-    await app.register(fastifyStatic, { root: webRoot });
+    // Not at the top of the file: Netlify bundles to CommonJS, where import.meta.url is empty.
+    const root = webRoot ?? fileURLToPath(new URL("../../web/dist", import.meta.url));
+    await app.register(fastifyStatic, { root });
   }
 
   app.setNotFoundHandler((request, reply) => {

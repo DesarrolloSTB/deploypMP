@@ -1,0 +1,21 @@
+# La web y la API comparten la misma URL, por eso no hace falta VITE_API_URL.
+[build]
+  command = "pnpm turbo run build --filter=web"
+  publish = "apps/web/dist"
+  functions = "infra/netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/api"
+  status = 200
+
+# La web resuelve sus propias rutas, como /estimate.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
