@@ -21,7 +21,7 @@ no hay hosts escritos a mano.
 | --- | --- | --- |
 | `fetchPlatforms(signal?)` | `GET /api/platforms` | `Platform[]` |
 | `fetchPlatform(slug, signal?)` | `GET /api/platforms/:slug` | `Platform` |
-| `estimateCost(input, signal?)` | `POST /api/estimate` | `EstimateResult` |
+| `estimatePlatformCost(input, signal?)` | `POST /api/estimate` | `CostEstimate` |
 
 Los tipos vienen de `@deploypmp/core-data`. Si la API responde con error, la función
 lanza un `ApiError` (`src/lib/api-error.ts`) con el mensaje de la API y el

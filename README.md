@@ -86,13 +86,12 @@ desarrollo local y está excluido de Git.
 
 ## API
 
-| Método | Ruta                    | Respuesta                                 |
-| ------ | ----------------------- | ----------------------------------------- |
-| `GET`  | `/health`               | Estado, entorno y versión                 |
-| `GET`  | `/api/platforms`        | Catálogo, con filtros opcionales          |
-| `GET`  | `/api/platforms/:slug`  | Detalle de una plataforma                 |
-| `POST` | `/api/estimate`         | Costo de una plataforma según su uso      |
-| `POST` | `/api/estimate/compare` | Precio de entrada de las ocho plataformas |
+| Método | Ruta                   | Respuesta                            |
+| ------ | ---------------------- | ------------------------------------ |
+| `GET`  | `/health`              | Estado, entorno y versión            |
+| `GET`  | `/api/platforms`       | Catálogo, con filtros opcionales     |
+| `GET`  | `/api/platforms/:slug` | Detalle de una plataforma            |
+| `POST` | `/api/estimate`        | Costo de una plataforma según su uso |
 
 Filtros de `/api/platforms`, que se pueden combinar: `category`, `maxMonthlyUsd`
 (precio de producción), `supportsDocker` y `freeTier`. Por ejemplo:
@@ -128,8 +127,7 @@ El frontend consume estos endpoints con el cliente tipado de
 
 `/api/estimate` usa el plan de producción. El uso se indica por entorno, y la cuota
 incluida se reparte entre los entornos. Las plataformas serverless cobran un solo plan;
-las demás, cada instancia. `/api/estimate/compare` solo multiplica el precio de entrada
-por proyectos y entornos.
+las demás, cada instancia.
 
 Son referencias, no cotizaciones: no incluyen impuestos, servicios adicionales ni
 diferencias regionales. Revisa las páginas oficiales antes de contratar.

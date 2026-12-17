@@ -4,8 +4,6 @@ export const PlatformCategorySchema = z.enum(["Frontend", "PaaS", "Cloud", "Back
 
 export const EnvironmentSchema = z.enum(["qa", "prod"]);
 
-export const PlanTierSchema = z.enum(["hobby", "production"]);
-
 export const PlatformPricingSchema = z.object({
   hobbyMonthlyUsd: z.number().nonnegative(),
   productionMonthlyUsd: z.number().nonnegative(),
@@ -52,12 +50,6 @@ export const PlatformFiltersSchema = z.object({
   maxMonthlyUsd: z.coerce.number().nonnegative().optional(),
   supportsDocker: z.stringbool().optional(),
   freeTier: z.stringbool().optional()
-});
-
-export const EstimateInputSchema = z.strictObject({
-  tier: PlanTierSchema,
-  projects: z.int().min(1).max(20),
-  environments: z.int().min(1).max(3)
 });
 
 export const CostInputSchema = z.object({

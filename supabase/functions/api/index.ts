@@ -3,8 +3,6 @@ import { ZodError } from "zod";
 import {
   CostInputSchema,
   estimateCost,
-  EstimateInputSchema,
-  estimateMonthlyCost,
   filterPlatforms,
   PLATFORMS,
   PlatformFiltersSchema
@@ -39,8 +37,6 @@ async function route(request: Request): Promise<Response> {
       const platform = findPlatform(input.platformId);
       return platform ? ok(estimateCost(platform, input)) : fail(404, "Plataforma no encontrada.");
     }
-    case "POST /api/estimate/compare":
-      return ok(estimateMonthlyCost(EstimateInputSchema.parse(await request.json())));
   }
 
   const slug = /^GET \/api\/platforms\/([^/]+)$/.exec(endpoint)?.[1];
