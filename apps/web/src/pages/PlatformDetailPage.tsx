@@ -1,11 +1,146 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Platform } from "@deploypmp/core-data";
-import { ErrorState, LoadingState } from "../components/Status";
 import { CategoryBadge } from "../components/CategoryBadge";
+import { ErrorState, LoadingState } from "../components/Status";
+import { ApiError, fetchPlatform } from "../lib/api";
 import { canRetry, errorMessage } from "../lib/errors";
-import { fetchPlatform } from "../lib/api";
-import { formatUsd } from "../lib/format";
+import { formatDate, formatUsd, formatUsdRate } from "../lib/format";
+import { NotFoundPage } from "./NotFoundPage";
+import "./PlatformDetailPage.css";
+
+/** Labels of the feature flags, in the order they are shown. */
+export const FEATURE_LABELS: [keyof Platform["features"], string][] = [
+  ["frontend", "Frontend"],
+  ["backend", "Backend"],
+  ["database", "Base de datos"],
+  ["storage", "Almacenamiento"],
+  ["docker", "Docker"],
+  ["serverless", "Serverless"],
+  ["freeTier", "Plan gratis"]
+];
+
+/** "5 GB incluidos, luego 0,15 US$ por GB", or only "5 GB incluidos" when there is no extra price. */
+export function usageText(included: number, unit: "GB" | "minutos", extraUsd: number | null): string {
+  const base = `${included.toLocaleString("es")} ${unit} incluidos`;
+  if (extraUsd === null) return base;
+  return `${base}, luego ${formatUsdRate(extraUsd)} por ${unit === "GB" ? "GB" : "minuto"}`;
+}
+
+function PlatformDetail({ platform }: { platform: Platform }) {
+  const { pricing, features } = platform;
+
+  return (
+    <article className="platform-detail" aria-labelledby="platform-title">
+      <header className="detail-header">
+        <CategoryBadge category={platform.category} />
+        <h1 className="detail-title" id="platform-title">
+          {platform.name}
+        </h1>
+        <p className="detail-tagline">{platform.tagline}</p>
+      </header>
+
+      <section className="detail-block detail-philosophy" aria-labelledby="detail-philosophy">
+        <h2 id="detail-philosophy">Su filosofía</h2>
+        <p>{platform.philosophy}</p>
+      </section>
+
+      <div className="detail-when">
+        <section className="detail-block detail-use" aria-labelledby="detail-use">
+          <h2 id="detail-use">Cuándo elegirla</h2>
+          <p>{platform.bestFor}</p>
+        </section>
+        <section className="detail-block detail-avoid" aria-labelledby="detail-avoid">
+          <h2 id="detail-avoid">Cuándo no elegirla</h2>
+          <p>{platform.notFor}</p>
+        </section>
+      </div>
+
+      <section className="detail-block" aria-labelledby="detail-rules">
+        <h2 id="detail-rules">Reglas que debes conocer</h2>
+        <ul className="detail-list">
+          {platform.rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="detail-columns">
+        <section className="detail-block" aria-labelledby="detail-strengths">
+          <h2 id="detail-strengths">Fortalezas</h2>
+          <ul className="detail-list">
+            {platform.strengths.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
+        <section className="detail-block" aria-labelledby="detail-tradeoffs">
+          <h2 id="detail-tradeoffs">Compromisos</h2>
+          <ul className="detail-list">
+            {platform.tradeoffs.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section className="detail-block detail-pricing" aria-labelledby="detail-pricing">
+        <h2 id="detail-pricing">Precios</h2>
+        <div className="detail-prices">
+          <div>
+            <span>Hobby</span>
+            <strong>{formatUsd(pricing.hobbyMonthlyUsd)}</strong>
+            <span>/ mes</span>
+          </div>
+          <div>
+            <span>Producción</span>
+            <strong>{formatUsd(pricing.productionMonthlyUsd)}</strong>
+            <span>/ mes</span>
+          </div>
+        </div>
+        <dl className="detail-facts">
+          <dt>Modelo</dt>
+          <dd>{pricing.model}</dd>
+          <dt>Cómputo</dt>
+          <dd>{pricing.usage.compute}</dd>
+          <dt>Ancho de banda</dt>
+          <dd>{usageText(pricing.usage.includedBandwidthGb, "GB", pricing.usage.bandwidthGbUsd)}</dd>
+          <dt>Minutos de build</dt>
+          <dd>{usageText(pricing.usage.includedBuildMinutes, "minutos", pricing.usage.buildMinuteUsd)}</dd>
+          <dt>Ten en cuenta</dt>
+          <dd>{pricing.caveat}</dd>
+        </dl>
+        <p className="detail-source">
+          Fuente:{" "}
+          <a className="text-link" href={pricing.officialUrl} target="_blank" rel="noreferrer">
+            Ver precios oficiales <span aria-hidden="true">↗</span>
+            <span className="sr-only"> (se abre en una pestaña nueva)</span>
+          </a>
+          <span className="detail-checked">Revisado el {formatDate(pricing.checkedAt)}</span>
+        </p>
+      </section>
+
+      <section className="detail-block" aria-labelledby="detail-features">
+        <h2 id="detail-features">Qué incluye</h2>
+        <ul className="detail-features">
+          {FEATURE_LABELS.map(([key, label]) => (
+            <li key={key} className={features[key] ? "yes" : "no"}>
+              <span aria-hidden="true">{features[key] ? "✓" : "–"}</span>
+              {label}
+              <span className="sr-only">: {features[key] ? "sí" : "no"}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="detail-actions">
+        <Link className="button button-primary" to="/estimate">
+          Estimar costos
+        </Link>
+      </div>
+    </article>
+  );
+}
 
 export function PlatformDetailPage() {
   const { id = "" } = useParams<{ id: string }>();
@@ -23,9 +158,7 @@ export function PlatformDetailPage() {
     fetchPlatform(id, controller.signal)
       .then(setPlatform)
       .catch((err: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(err);
-        }
+        if (!controller.signal.aborted) setError(err);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -33,6 +166,17 @@ export function PlatformDetailPage() {
 
     return () => controller.abort();
   }, [id, reloadKey]);
+
+  // GET /api/platforms/:id answers 404 for an unknown slug: show the not-found page.
+  if (error instanceof ApiError && error.status === 404) {
+    return (
+      <NotFoundPage
+        title="Plataforma no encontrada."
+        message={`No existe una plataforma con el identificador "${id}".`}
+        linkLabel="Ver todas las plataformas"
+      />
+    );
+  }
 
   return (
     <section className="section detail-section">
@@ -49,34 +193,7 @@ export function PlatformDetailPage() {
         />
       )}
 
-      {platform && (
-        <article className="detail-card">
-          <CategoryBadge category={platform.category} />
-          <h1 className="detail-title">{platform.name}</h1>
-          <p className="card-tagline">{platform.tagline}</p>
-          <div className="card-copy">
-            <h4>Su filosofía</h4>
-            <p>{platform.philosophy}</p>
-          </div>
-          <div className="card-copy">
-            <h4>Cuándo elegirla</h4>
-            <p>{platform.bestFor}</p>
-          </div>
-          <div className="card-price">
-            <span>Desde</span>
-            <strong>{formatUsd(platform.pricing.productionMonthlyUsd)}</strong>
-            <span>/ mes · producción</span>
-          </div>
-          <a
-            className="text-link"
-            href={platform.pricing.officialUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ver precios oficiales <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-      )}
+      {platform && <PlatformDetail platform={platform} />}
     </section>
   );
 }

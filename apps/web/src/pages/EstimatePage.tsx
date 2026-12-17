@@ -1,19 +1,27 @@
 import { useEffect, useState } from "react";
 import type { CostEstimate, Platform } from "@deploypmp/core-data";
+import { CompareResults } from "../components/CompareResults";
+import { EstimateBreakdown } from "../components/EstimateBreakdown";
 import { EstimateForm } from "../components/EstimateForm";
 import { ErrorState, LoadingState } from "../components/Status";
 import { ApiError, estimatePlatformCost, fetchPlatforms } from "../lib/api";
 import { canRetry, errorMessage } from "../lib/errors";
 import {
-  ENVIRONMENT_LABELS,
   INITIAL_VALUES,
   apiFieldErrors,
-  toCostInput,
+  toCostInputs,
   validateEstimate,
+  type EstimateMode,
   type EstimateFormErrors,
   type EstimateFormValues
 } from "../lib/estimate-form";
-import { formatUsd } from "../lib/format";
+import { rankEstimates } from "../lib/rank";
+
+/** Result of the last submit, with the mode it was made in. */
+interface EstimateResultState {
+  mode: EstimateMode;
+  estimates: CostEstimate[];
+}
 
 export function EstimatePage() {
   const [platforms, setPlatforms] = useState<Platform[]>([]);
@@ -24,7 +32,7 @@ export function EstimatePage() {
   const [values, setValues] = useState<EstimateFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<EstimateFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [estimate, setEstimate] = useState<CostEstimate | null>(null);
+  const [result, setResult] = useState<EstimateResultState | null>(null);
   const [submitError, setSubmitError] = useState<unknown>(null);
 
   // Platforms for the select.
@@ -49,6 +57,10 @@ export function EstimatePage() {
     for (const key of Object.keys(next) as (keyof EstimateFormValues)[]) {
       if (next[key] !== values[key]) delete cleared[key];
     }
+    if (next.mode !== values.mode) {
+      delete cleared.platformId;
+      delete cleared.platformIds;
+    }
     setErrors(cleared);
     setValues(next);
   };
@@ -61,21 +73,30 @@ export function EstimatePage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      setEstimate(await estimatePlatformCost(toCostInput(values)));
+      // Compare mode sends one request per platform, in parallel.
+      const estimates = await Promise.all(toCostInputs(values).map((input) => estimatePlatformCost(input)));
+      setResult({ mode: values.mode, estimates });
     } catch (error) {
-      const fieldErrors = error instanceof ApiError && error.status === 400 ? apiFieldErrors(error.message) : {};
+      const fieldErrors =
+        error instanceof ApiError && error.status === 400 ? apiFieldErrors(error.message, values.mode) : {};
       if (Object.keys(fieldErrors).length > 0) {
         setErrors(fieldErrors);
       } else {
         setSubmitError(error);
       }
-      setEstimate(null);
+      setResult(null);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const selected = platforms.find((platform) => platform.slug === estimate?.platformId);
+  const single = result?.mode === "single" ? result.estimates[0] : undefined;
+  const ranked = result?.mode === "compare" ? rankEstimates(result.estimates, platforms) : [];
+  const title = single
+    ? (platforms.find((platform) => platform.slug === single.platformId)?.name ?? single.platformId)
+    : ranked.length > 0
+      ? `Comparativa de ${ranked.length} plataformas`
+      : "Tu estimación";
 
   return (
     <section className="section estimator-section" id="estimador">
@@ -83,8 +104,8 @@ export function EstimatePage() {
         <span className="eyebrow">03 / ESTIMADOR</span>
         <h1>Un punto de partida para tu presupuesto.</h1>
         <p>
-          Elige una plataforma y describe tu uso mensual. La estimación no sustituye
-          una cotización de cada proveedor.
+          Elige una plataforma, o compara varias, y describe tu uso mensual. La
+          estimación no sustituye una cotización de cada proveedor.
         </p>
 
         {platformsLoading && <LoadingState message="Cargando plataformas..." />}
@@ -111,7 +132,7 @@ export function EstimatePage() {
         <div className="estimate-panel-heading">
           <div>
             <span className="eyebrow">ESTIMACIÓN MENSUAL</span>
-            <h2 className="estimate-panel-title">{selected ? selected.name : "Tu estimación"}</h2>
+            <h2 className="estimate-panel-title">{title}</h2>
           </div>
           <span className="estimate-badge">USD</span>
         </div>
@@ -124,33 +145,13 @@ export function EstimatePage() {
           />
         )}
         {submitting && <LoadingState message="Calculando..." />}
-        {!submitting && submitError === null && !estimate && (
+        {!submitting && submitError === null && !result && (
           <p className="estimate-empty">
             Completa el formulario y pulsa "Calcular estimación" para ver el costo mensual.
           </p>
         )}
-        {!submitting && estimate && (
-          <>
-            <div className="estimate-total">
-              <span>Total mensual</span>
-              <strong>{formatUsd(estimate.monthlyTotal, 2)}</strong>
-            </div>
-            <ul className="estimate-list">
-              {estimate.planUsd > 0 && (
-                <li>
-                  <span className="estimate-name">Plan base</span>
-                  <span className="estimate-value">{formatUsd(estimate.planUsd, 2)}</span>
-                </li>
-              )}
-              {estimate.breakdown.map((row) => (
-                <li key={row.environment}>
-                  <span className="estimate-name">{ENVIRONMENT_LABELS[row.environment]}</span>
-                  <span className="estimate-value">{formatUsd(row.totalUsd, 2)}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        {!submitting && single && <EstimateBreakdown estimate={single} />}
+        {!submitting && ranked.length > 0 && <CompareResults ranked={ranked} />}
       </div>
     </section>
   );

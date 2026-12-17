@@ -25,15 +25,28 @@ jobs:
       - name: Obtener código
         uses: actions/checkout@v4
 
+      - name: Configurar pnpm
+        if: matrix.provider == 'supabase' || matrix.provider == 'netlify'
+        uses: pnpm/action-setup@v4
+
       # DEP-26: vercel deploy
       - name: Deploy vercel
         if: matrix.provider == 'vercel'
         run: echo "vercel deploy pendiente (DEP-26)"
 
-      # DEP-29: netlify deploy
+      # DEP-29: netlify deploy (un solo sitio: QA es el alias qa)
       - name: Deploy netlify
         if: matrix.provider == 'netlify'
-        run: echo "netlify deploy pendiente (DEP-29)"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+        run: |
+          pnpm install --frozen-lockfile
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            npx -y netlify-cli deploy --prod --filter=web --env APP_ENV=prod
+          else
+            npx -y netlify-cli deploy --alias qa --filter=web --env APP_ENV=qa
+          fi
 
       # DEP-124: render deploy
       - name: Deploy render
@@ -89,10 +102,6 @@ jobs:
         run: echo "amplify despliega desde Git; solo smoke tests (DEP-32)"
 
       # DEP-27: supabase deploy (Supabase no aloja sitios: la web va a Netlify)
-      - name: Configurar pnpm
-        if: matrix.provider == 'supabase'
-        uses: pnpm/action-setup@v4
-
       - name: Deploy supabase
         if: matrix.provider == 'supabase'
         env:

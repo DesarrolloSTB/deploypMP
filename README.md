@@ -167,6 +167,8 @@ packages/
   config/              Configuración compartida del monorepo
   core-data/           Tipos, catálogo y estimador compartidos
 docs/ux/              Wireframes de las vistas principales (ver docs/ux/README.md)
+docs/adr/             Decisiones de arquitectura (ver docs/adr/README.md)
+docs/process/         Definition of Done y guía del tablero y los PRs
 infra/docker/          Imagen de producción de la API
 .github/workflows/     Validación CI para QA y PROD
 ```
