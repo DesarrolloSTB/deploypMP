@@ -7,13 +7,22 @@ La aplicación presenta filosofía, casos de uso, capacidades y referencias de
 precio. El frontend React consume una API Fastify; ambas aplicaciones comparten
 el catálogo y el cálculo de costos mediante `@deploypmp/core-data`.
 
+## Resumen
+
+- **Qué es**: una aplicación de referencia que se despliega igual en 8
+  proveedores para comparar su filosofía, configuración y costo.
+- **Qué hace**: catálogo filtrable y ordenable, ficha de cada plataforma, guía de
+  decisión (PaaS, Jamstack o BaaS) y estimador de costos por uso.
+- **Cómo se publica**: cada proveedor tiene un entorno QA (rama `qa`) y uno PROD
+  (rama `main`). GitHub Actions valida y despliega en todos.
+
 ## Requisitos
 
 - Node.js 22 o posterior
 - Corepack habilitado (incluido con Node.js)
 - pnpm 9.15.4, fijado en `package.json`
 
-## Inicio local en Windows PowerShell
+## Inicio rápido (Windows PowerShell)
 
 Desde la carpeta raíz del repositorio:
 
