@@ -169,5 +169,6 @@ docs/adr/             Decisiones de arquitectura (ver docs/adr/README.md)
 docs/process/         Definition of Done y guía del tablero y los PRs
 docs/content/         Guía de textos y revisión del contenido del catálogo
 infra/docker/          Imagen de producción de la API
+infra/vercel/          Despliegue en Vercel: web y API como función (ver infra/vercel/README.md)
 .github/workflows/     Validación CI para QA y PROD
 ```
