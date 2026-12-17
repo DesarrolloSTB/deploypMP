@@ -5,7 +5,7 @@ services:
   - name: api
     github:
       repo: DesarrolloSTB/deploypMP
-      branch: qa
+      branch: test
       deploy_on_push: false
     dockerfile_path: infra/docker/Dockerfile
     http_port: 8080
@@ -22,7 +22,7 @@ static_sites:
   - name: web
     github:
       repo: DesarrolloSTB/deploypMP
-      branch: qa
+      branch: test
       deploy_on_push: false
     build_command: pnpm turbo run build --filter=web
     output_dir: apps/web/dist
