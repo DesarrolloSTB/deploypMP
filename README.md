@@ -124,6 +124,28 @@ desarrollo local y está excluido de Git.
 - El environment `production` pide la aprobación de un revisor antes de
   desplegar. El flujo de ramas está en [docs/branching.md](docs/branching.md).
 
+## URLs de QA y producción
+
+Fuente de verdad: variables `*_WEB_URL` y `*_API_URL` de los GitHub Environments
+`qa` y `production`. "Pendiente" significa que el despliegue de ese proveedor
+todavía no responde o no está confirmado; actualiza la fila cuando lo esté.
+
+| Proveedor         | Categoría | Web QA                                                        | API QA                                                          | Web PROD                                                          | API PROD                                                          |
+| ----------------- | --------- | ------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Vercel            | Frontend  | [deploypmp-web-qa](https://deploypmp-web-qa.vercel.app)       | [/health](https://deploypmp-api-qa.vercel.app/health)           | [deploypmp-web](https://deploypmp-web.vercel.app)                 | [/health](https://deploypmp-api.vercel.app/health)                |
+| Netlify           | Frontend  | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| Render            | PaaS      | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| Railway           | PaaS      | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| Heroku            | PaaS      | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| DigitalOcean      | PaaS      | [deploypmp-qa](https://deploypmp-qa-vneyd.ondigitalocean.app) | [/health](https://deploypmp-qa-vneyd.ondigitalocean.app/health) | [deploypmp-prod](https://deploypmp-prod-sjmpq.ondigitalocean.app) | [/health](https://deploypmp-prod-sjmpq.ondigitalocean.app/health) |
+| AWS Amplify Gen 2 | Cloud     | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| Supabase          | BaaS      | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+
+Guías de cada proveedor: [infra/vercel](infra/vercel/README.md),
+[infra/digitalocean](infra/digitalocean/README.md),
+[infra/railway](infra/railway/README.md), [infra/amplify](infra/amplify/README.md)
+y [infra/ENVIRONMENTS.md](infra/ENVIRONMENTS.md).
+
 ## API
 
 | Método | Ruta                   | Respuesta                            |
