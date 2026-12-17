@@ -5,26 +5,21 @@ import { CategoryBadge } from "../components/CategoryBadge";
 import { ErrorState, LoadingState } from "../components/Status";
 import { ApiError, fetchPlatform } from "../lib/api";
 import { canRetry, errorMessage } from "../lib/errors";
+import { FEATURE_LABELS } from "../lib/features";
 import { formatDate, formatUsd, formatUsdRate } from "../lib/format";
 import { NotFoundPage } from "./NotFoundPage";
 import "./PlatformDetailPage.css";
 
-/** Labels of the feature flags, in the order they are shown. */
-export const FEATURE_LABELS: [keyof Platform["features"], string][] = [
-  ["frontend", "Frontend"],
-  ["backend", "Backend"],
-  ["database", "Base de datos"],
-  ["storage", "Almacenamiento"],
-  ["docker", "Docker"],
-  ["serverless", "Serverless"],
-  ["freeTier", "Plan gratis"]
-];
-
-/** "5 GB incluidos, luego 0,15 US$ por GB", or only "5 GB incluidos" when there is no extra price. */
+/**
+ * Text for an included amount and its extra price (DEP-78 content review):
+ * "5 GB incluidos, luego 0,15 US$ por GB", "0,007 US$ por minuto", "Sin cargo" or "No se publica".
+ */
 export function usageText(included: number, unit: "GB" | "minutos", extraUsd: number | null): string {
-  const base = `${included.toLocaleString("es")} ${unit} incluidos`;
-  if (extraUsd === null) return base;
-  return `${base}, luego ${formatUsdRate(extraUsd)} por ${unit === "GB" ? "GB" : "minuto"}`;
+  const base = included > 0 ? `${included.toLocaleString("es")} ${unit} incluidos` : "";
+  if (extraUsd === null) return base || "No se publica";
+  if (extraUsd === 0) return base ? `${base}, sin cargo adicional` : "Sin cargo";
+  const price = `${formatUsdRate(extraUsd)} por ${unit === "GB" ? "GB" : "minuto"}`;
+  return base ? `${base}, luego ${price}` : price;
 }
 
 function PlatformDetail({ platform }: { platform: Platform }) {
@@ -55,6 +50,15 @@ function PlatformDetail({ platform }: { platform: Platform }) {
           <p>{platform.notFor}</p>
         </section>
       </div>
+
+      <section className="detail-block" aria-labelledby="detail-deploy">
+        <h2 id="detail-deploy">Cómo se sube una app</h2>
+        <ol className="detail-list">
+          {platform.deploySteps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </section>
 
       <section className="detail-block" aria-labelledby="detail-rules">
         <h2 id="detail-rules">Reglas que debes conocer</h2>

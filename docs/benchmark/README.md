@@ -1,31 +1,38 @@
 # Benchmark de despliegues de producción
 
-Medición ejecutada el **16 de diciembre de 2026** con `pnpm benchmark`. El script está en
-`scripts/benchmark/run.ts` y los datos están en las capturas de [19:01 UTC](./results-1901Z.json) y [20:00 UTC](./results.json).
+Medición del **16 de diciembre de 2026, 21:20 (hora de Ecuador)** con `pnpm benchmark`. El script
+está en `scripts/benchmark/run.ts` y los datos, en [results.json](./results.json).
 
-## Resultados disponibles
+## Resultados
 
-| Puesto por p95 | Proveedor | Primera petición (ms) | p50 (ms) | p95 (ms) | Errores | Duración del deploy | Costo mensual estimado |
-| -------------: | --------- | --------------------: | -------: | -------: | ------: | ------------------- | ---------------------: |
-|              1 | Supabase  |                   794 |      157 |      324 |     0 % | No disponible       |              USD 25.00 |
-|              2 | Heroku    |                   991 |      165 |      337 |     0 % | 129 s               |              USD 14.00 |
-|              3 | Render    |                12 810 |      215 |      355 |     0 % | No disponible       |              USD 19.26 |
+| Puesto por p95 | Proveedor | Región         | Primera petición (ms) | p50 (ms) | p95 (ms) | Errores | Deploy | Costo mensual estimado |
+| -------------: | --------- | -------------- | --------------------: | -------: | -------: | ------: | -----: | ---------------------: |
+|              1 | Heroku    | Estados Unidos |                   421 |       89 |      176 |     0 % |   97 s |              USD 14.00 |
+|              2 | Supabase  | `us-east-1`    |                   663 |      137 |      210 |     0 % |   69 s |              USD 25.00 |
+|              3 | Render    | Oregón         |                   732 |      192 |      407 |     0 % | 21 s\* |              USD 19.26 |
+|              — | Netlify   | `us-east-2`    |             No medido |        — |        — |       — |   61 s |               USD 9.00 |
 
-Supabase y Render se midieron a las 19:01 UTC y Heroku a las 20:00 UTC. En la segunda ejecución, las peticiones a Supabase y Render fallaron antes de guardar sus resultados. El orden por p95 combina ambas capturas. Faltan cinco proveedores. La duración de Heroku corresponde al trabajo completo de GitHub Actions.
+\* GitHub solo avisa a Render, que construye después por su cuenta. No es el tiempo real del deploy.
+
+- **Netlify:** durante la prueba, los sitios `netlify.app` dejaron de aceptar conexiones desde la red
+  que medía, sin incidentes en su página de estado. Creemos que bloqueó la IP por la carga, pero no
+  está confirmado. Por eso no está en el script.
+- **Render dormido:** en la [medición anterior](./results-1901Z.json), su primera petición tardó
+  12 810 ms, porque el plan gratis se duerme sin tráfico.
+- **Faltan** Vercel, Railway, DigitalOcean y Amplify, que aún no tienen una URL de producción.
 
 ## Método
 
-- Se consulta `GET /platforms` para medir el primer request y la carga.
-- El primer request se registra como inicio en frío; puede no representar un inicio realmente frío
-  si el servicio recibió tráfico poco antes.
-- La carga usa 10 conexiones concurrentes durante 30 segundos, repetida tres veces por proveedor.
-- p50 y p95 se calculan sobre las latencias observadas en las tres ejecuciones. Los errores incluyen
-  respuestas no 2xx y errores de conexión.
-- El costo se consulta a `POST /estimate` para 1 instancia, 20 GB de transferencia, 100 minutos de
-  build y los entornos QA y producción. Es una estimación de la aplicación, no una cotización del
-  proveedor.
-- La región no se registró en esta ejecución, así que las latencias no deben compararse como una
-  prueba controlada entre regiones.
+- Se consulta `GET /api/platforms`. La primera petición se mide aparte; solo es un inicio en frío si
+  el servicio estaba dormido.
+- La carga usa 10 conexiones durante 30 segundos, tres veces por proveedor. p50 y p95 salen de las
+  tres ejecuciones. Los errores incluyen respuestas no 2xx y errores de conexión.
+- La duración del deploy es la del trabajo de GitHub Actions en el último deploy a producción.
+- El costo sale de `POST /api/estimate` para 1 instancia, 20 GB de transferencia, 100 minutos de
+  build y los entornos QA y producción. Es una estimación, no una cotización.
+- La región de Heroku y la de Render son las predeterminadas de cada proveedor.
+- Todo se midió desde un solo equipo en Ecuador. Las regiones son distintas, así que la distancia
+  también influye en la latencia.
 
-Para repetir la medición, configura las URLs de las APIs de producción en `scripts/benchmark/run.ts`
-y ejecuta `pnpm benchmark`. El script actualiza `results.json`.
+Para repetirlo, ejecuta `pnpm benchmark`: actualiza `results.json`. Para añadir un proveedor, agrega
+su URL de producción en `scripts/benchmark/run.ts`.

@@ -34,8 +34,8 @@ The routes must be the same everywhere so the comparison between providers is fa
 
 ## Consequences
 
-- The routes (`/health`, `/api/platforms`, `/api/platforms/:slug`, `/api/estimate`,
-  `/api/estimate/compare`) are written once and behave the same on every provider.
+- The routes (`/health`, `/api/platforms`, `/api/platforms/:slug`, `/api/estimate`)
+  are written once and behave the same on every provider.
 - Tests use `app.inject()` in memory, without opening a port.
 - A wrong environment variable stops the API at start-up with a clear message,
   instead of failing later on a request.

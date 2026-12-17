@@ -114,15 +114,4 @@ describe("buildApp", () => {
 
     expect(response.statusCode).toBe(statusCode);
   });
-
-  it("compares the entry price of the 8 platforms", async () => {
-    const response = await app.inject({
-      method: "POST",
-      url: "/api/estimate/compare",
-      body: { tier: "production", projects: 1, environments: 1 }
-    });
-
-    expect(response.statusCode).toBe(200);
-    expect(response.json().data.estimates).toHaveLength(8);
-  });
 });

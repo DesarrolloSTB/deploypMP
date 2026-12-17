@@ -21,7 +21,7 @@ no hay hosts escritos a mano.
 | --- | --- | --- |
 | `fetchPlatforms(signal?)` | `GET /api/platforms` | `Platform[]` |
 | `fetchPlatform(slug, signal?)` | `GET /api/platforms/:slug` | `Platform` |
-| `estimateCost(input, signal?)` | `POST /api/estimate` | `EstimateResult` |
+| `estimatePlatformCost(input, signal?)` | `POST /api/estimate` | `CostEstimate` |
 
 Los tipos vienen de `@deploypmp/core-data`. Si la API responde con error, la función
 lanza un `ApiError` (`src/lib/api-error.ts`) con el mensaje de la API y el
@@ -184,6 +184,7 @@ trae el catálogo de `@deploypmp/core-data`, sin textos de relleno:
 | Categoría, nombre y frase | `category` (badge), `name` (`h1`), `tagline` |
 | Su filosofía | `philosophy` |
 | Cuándo elegirla / Cuándo no elegirla | `bestFor` / `notFor` |
+| Cómo se sube una app | `deploySteps` |
 | Reglas que debes conocer | `rules` |
 | Fortalezas / Compromisos | `strengths` / `tradeoffs` |
 | Precios | `pricing`: Hobby, Producción, modelo, cómputo, ancho de banda y minutos incluidos con su precio extra, `caveat` |
@@ -195,6 +196,24 @@ trae el catálogo de `@deploypmp/core-data`, sin textos de relleno:
 - Si la API falla (sin conexión o 5xx), aparece el error con "Reintentar".
 - Cada bloque es una `section` con su `h2`, así el lector de pantalla puede
   saltar entre ellos.
+
+## Guía de decisión
+
+La página principal tiene la sección "Guía de decisión"
+(`src/components/DecisionGuide.tsx`) antes del directorio de plataformas. Tres
+preguntas de sí o no recomiendan un tipo de plataforma:
+
+| Respuestas | Recomendación |
+| --- | --- |
+| Solo SPA estática, sin base de datos, sin Docker | Jamstack (`Frontend`) |
+| Solo SPA estática, con base de datos, sin Docker | BaaS (`Backend as a Service`) |
+| Con servidor propio o con imagen Docker | PaaS |
+
+- Las preguntas, las ayudas y los textos de la recomendación vienen de
+  `@deploypmp/core-data/guide` (`packages/core-data/src/guide.ts`); la web no
+  tiene su propia copia.
+- "Ver plataformas ..." aplica el filtro `?category=` de la URL y baja a la lista.
+- El resultado se anuncia con `aria-live`. Wireframe en `docs/ux/decision-guide.md`.
 
 ## Tests
 
@@ -212,6 +231,7 @@ preparación en `src/test/setup.ts`, datos de prueba en `src/test/platforms.ts`)
 | `src/components/EstimateBreakdown.test.tsx` | Tabla del desglose: columnas, una fila por entorno, fila "Plan base" y total |
 | `src/pages/EstimatePage.test.tsx` | Campos con label, errores en línea sin llamar a la API, envío con total y desglose, error 400 junto al campo, error 500 con "Reintentar", modo comparar ordenado de la más barata a la más cara |
 | `src/pages/PlatformDetailPage.test.tsx` | Detalle con filosofía, cuándo elegirla y cuándo no, fuente de precios; 404 muestra "Plataforma no encontrada."; error 500 con "Reintentar"; textos de uso incluido |
+| `src/components/DecisionGuide.test.tsx` | Las 3 preguntas, recomendación según las respuestas, botón que filtra la categoría, "Empezar de nuevo" |
 
 La página principal y el estimador se prueban con una API falsa (`fetch`
 simulado; la del estimador está en `src/test/estimates.ts`), así que no hace

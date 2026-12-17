@@ -14,6 +14,7 @@ are marked `(planned, DEP-n)`.
 | --- | --- | --- |
 | [app-shell.md](app-shell.md) | Header, navigation, main and footer shared by all views | all |
 | [comparison-view.md](comparison-view.md) | Platform directory and comparison table | `/` |
+| [decision-guide.md](decision-guide.md) | Three-question decision guide | `/` |
 | [estimator-view.md](estimator-view.md) | Monthly cost estimator | `/estimate` |
 | [platform-detail-view.md](platform-detail-view.md) | One platform, plus the 404 page | `/platforms/:id`, `*` |
 | [states.md](states.md) | Loading, error and empty states | all |
@@ -28,7 +29,6 @@ Each view is drawn at two widths. The CSS also has steps in between.
 | 1200px and below | - | Smaller side padding |
 | 900px and below | Tablet | 2-column platform grid |
 | 640px and below | Mobile | "Menú" button, 1-column grid, estimator in 1 column |
-| 480px and below | Small mobile | "Estimar costos" header button hidden |
 | 360px | Smallest target | No horizontal page scroll; the table scrolls inside `.table-scroll` |
 
 ## Legend

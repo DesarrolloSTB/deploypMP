@@ -6,8 +6,6 @@ import type { FastifyError } from "fastify";
 import {
   CostInputSchema,
   estimateCost,
-  EstimateInputSchema,
-  estimateMonthlyCost,
   filterPlatforms,
   PLATFORMS,
   PlatformFiltersSchema
@@ -81,10 +79,6 @@ export async function buildApp(webRoot?: string) {
       ? { data: estimateCost(platform, input) }
       : reply.code(404).send(PLATFORM_NOT_FOUND);
   });
-
-  app.post("/api/estimate/compare", async (request) => ({
-    data: estimateMonthlyCost(EstimateInputSchema.parse(request.body))
-  }));
 
   return app;
 }

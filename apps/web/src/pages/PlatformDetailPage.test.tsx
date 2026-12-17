@@ -40,6 +40,7 @@ describe("PlatformDetailPage", () => {
     expect(within(section("Su filosofía")).getByText("Render philosophy")).toBeTruthy();
     expect(within(section("Cuándo elegirla")).getByText("Render best for")).toBeTruthy();
     expect(within(section("Cuándo no elegirla")).getByText("Sitios con mucha transferencia.")).toBeTruthy();
+    expect(within(section("Cómo se sube una app")).getByText("step")).toBeTruthy();
     expect(within(section("Fortalezas")).getByText("Deploys desde Git")).toBeTruthy();
 
     const source = screen.getByRole("link", { name: /Ver precios oficiales/ });
@@ -83,5 +84,12 @@ describe("usageText", () => {
     expect(text(5, "GB", 0.15)).toBe("5 GB incluidos, luego 0,15 US$ por GB");
     expect(text(500, "minutos", 0.005)).toBe("500 minutos incluidos, luego 0,005 US$ por minuto");
     expect(text(100, "GB", null)).toBe("100 GB incluidos");
+  });
+
+  it("does not show a zero amount or a zero price", () => {
+    expect(text(0, "minutos", 0.007)).toBe("0,007 US$ por minuto");
+    expect(text(1000, "GB", 0)).toBe("1000 GB incluidos, sin cargo adicional");
+    expect(text(0, "minutos", 0)).toBe("Sin cargo");
+    expect(text(0, "minutos", null)).toBe("No se publica");
   });
 });
