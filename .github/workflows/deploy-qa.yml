@@ -2,7 +2,7 @@ name: Deploy QA
 
 on:
   push:
-    branches: [test]
+    branches: [qa]
 
 jobs:
   ci:
