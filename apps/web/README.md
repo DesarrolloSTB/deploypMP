@@ -196,6 +196,24 @@ trae el catálogo de `@deploypmp/core-data`, sin textos de relleno:
 - Cada bloque es una `section` con su `h2`, así el lector de pantalla puede
   saltar entre ellos.
 
+## Guía de decisión
+
+La página principal tiene la sección "Guía de decisión"
+(`src/components/DecisionGuide.tsx`) antes del directorio de plataformas. Tres
+preguntas de sí o no recomiendan un tipo de plataforma:
+
+| Respuestas | Recomendación |
+| --- | --- |
+| Solo SPA estática, sin base de datos, sin Docker | Jamstack (`Frontend`) |
+| Solo SPA estática, con base de datos, sin Docker | BaaS (`Backend as a Service`) |
+| Con servidor propio o con imagen Docker | PaaS |
+
+- Las preguntas, las ayudas y los textos de la recomendación vienen de
+  `@deploypmp/core-data/guide` (`packages/core-data/src/guide.ts`); la web no
+  tiene su propia copia.
+- "Ver plataformas ..." aplica el filtro `?category=` de la URL y baja a la lista.
+- El resultado se anuncia con `aria-live`. Wireframe en `docs/ux/decision-guide.md`.
+
 ## Tests
 
 Los tests usan Vitest con `jsdom` y Testing Library (`vitest.config.ts`,
@@ -212,6 +230,7 @@ preparación en `src/test/setup.ts`, datos de prueba en `src/test/platforms.ts`)
 | `src/components/EstimateBreakdown.test.tsx` | Tabla del desglose: columnas, una fila por entorno, fila "Plan base" y total |
 | `src/pages/EstimatePage.test.tsx` | Campos con label, errores en línea sin llamar a la API, envío con total y desglose, error 400 junto al campo, error 500 con "Reintentar", modo comparar ordenado de la más barata a la más cara |
 | `src/pages/PlatformDetailPage.test.tsx` | Detalle con filosofía, cuándo elegirla y cuándo no, fuente de precios; 404 muestra "Plataforma no encontrada."; error 500 con "Reintentar"; textos de uso incluido |
+| `src/components/DecisionGuide.test.tsx` | Las 3 preguntas, recomendación según las respuestas, botón que filtra la categoría, "Empezar de nuevo" |
 
 La página principal y el estimador se prueban con una API falsa (`fetch`
 simulado; la del estimador está en `src/test/estimates.ts`), así que no hace

@@ -84,4 +84,11 @@ describe("usageText", () => {
     expect(text(500, "minutos", 0.005)).toBe("500 minutos incluidos, luego 0,005 US$ por minuto");
     expect(text(100, "GB", null)).toBe("100 GB incluidos");
   });
+
+  it("does not show a zero amount or a zero price", () => {
+    expect(text(0, "minutos", 0.007)).toBe("0,007 US$ por minuto");
+    expect(text(1000, "GB", 0)).toBe("1000 GB incluidos, sin cargo adicional");
+    expect(text(0, "minutos", 0)).toBe("Sin cargo");
+    expect(text(0, "minutos", null)).toBe("No se publica");
+  });
 });
