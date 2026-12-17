@@ -12,6 +12,11 @@ export const PLATFORMS: Platform[] = [
       "Aplicaciones React/Next.js, equipos frontend y sitios que necesitan previews por pull request.",
     notFor:
       "Backends con procesos permanentes o apps comerciales que quieran quedarse en el plan gratuito.",
+    deploySteps: [
+      "Conecta el repositorio de GitHub o ejecuta vercel deploy con su CLI.",
+      "Vercel detecta el framework, construye la web y publica la API como funciones.",
+      "Cada rama recibe una URL de vista previa; la rama de producción usa la URL principal."
+    ],
     rules: [
       "El plan Hobby es solo para uso personal o no comercial.",
       "Si Hobby supera sus límites, Vercel puede pausar el equipo y no permite comprar más uso.",
@@ -60,7 +65,13 @@ export const PLATFORMS: Platform[] = [
     philosophy:
       "Automatiza el ciclo de vida de un sitio moderno integrando build, deploy, distribución y funciones en un mismo flujo.",
     bestFor: "Sitios estáticos, Jamstack, documentación y equipos que priorizan deploy previews.",
-    notFor: "Equipos que necesitan desplegar su propia imagen Docker o un servidor siempre encendido.",
+    notFor:
+      "Equipos que necesitan desplegar su propia imagen Docker o un servidor siempre encendido.",
+    deploySteps: [
+      "Describe el build, la carpeta publicada y las funciones en netlify.toml.",
+      "Conecta el repositorio o ejecuta netlify deploy con su CLI.",
+      "Con --alias publicas una versión de prueba; con --prod, la principal."
+    ],
     rules: [
       "Todo se paga con créditos: 15 por deploy a producción y 20 por GB transferido.",
       "Al agotar los 300 créditos gratis, todos los sitios se pausan hasta el siguiente ciclo.",
@@ -113,6 +124,11 @@ export const PLATFORMS: Platform[] = [
       "APIs, aplicaciones web y workers que necesitan procesos persistentes con una operación sencilla.",
     notFor:
       "APIs en el plan gratuito que deben responder siempre al instante, o sitios con mucha transferencia.",
+    deploySteps: [
+      "Describe la API y la web en render.yaml y conecta el repositorio.",
+      "Render construye la imagen Docker de la API y publica los archivos de la web.",
+      "Cada despliegue empieza con un push o con una llamada a su deploy hook."
+    ],
     rules: [
       "El servicio gratis se duerme tras 15 minutos sin tráfico y tarda cerca de un minuto en despertar.",
       "Hay 750 horas gratis al mes por workspace; al agotarlas, los servicios gratis se suspenden.",
@@ -164,6 +180,11 @@ export const PLATFORMS: Platform[] = [
     bestFor:
       "Prototipos, APIs, workers y proyectos que quieren desplegar varios servicios con poca configuración.",
     notFor: "Equipos que necesitan una factura fija: el costo cambia con el consumo.",
+    deploySteps: [
+      "Crea un proyecto con un entorno para QA y otro para producción.",
+      "Conecta el repositorio o ejecuta railway up con su CLI.",
+      "Railway construye con tu Dockerfile, o detecta el lenguaje, y arranca el servicio."
+    ],
     rules: [
       "El plan Free no pide tarjeta y da USD 5 de uso al mes; al gastarlos, los servicios se detienen.",
       "En Free los servicios se duermen tras 5 a 10 minutos sin tráfico de salida.",
@@ -215,6 +236,11 @@ export const PLATFORMS: Platform[] = [
     bestFor:
       "Aplicaciones web tradicionales, equipos que valoran la simplicidad operativa y proyectos que usan add-ons.",
     notFor: "Pruebas sin presupuesto o apps que guardan archivos en disco.",
+    deploySteps: [
+      "Crea la app y escribe en el Procfile el comando que la arranca.",
+      "Sube el código con git push heroku main.",
+      "Heroku instala, construye y arranca el dyno en el puerto $PORT."
+    ],
     rules: [
       "Pide verificar la cuenta con tarjeta antes de crear una app.",
       "El dyno Eco se duerme tras 30 minutos sin tráfico y comparte 1 000 horas al mes por cuenta.",
@@ -265,6 +291,11 @@ export const PLATFORMS: Platform[] = [
     bestFor:
       "Equipos que desean una PaaS sencilla y ya operan droplets, bases de datos o infraestructura en DigitalOcean.",
     notFor: "Backends gratuitos: el nivel gratis solo cubre sitios estáticos.",
+    deploySteps: [
+      "Describe la API y la web en un archivo de especificación (app spec).",
+      "Crea la app desde el panel o con doctl apps create --spec.",
+      "App Platform construye con tu Dockerfile o con un buildpack y publica la URL."
+    ],
     rules: [
       "Gratis hasta 3 apps con sitios estáticos y 1 GiB de transferencia por app.",
       "App Platform no tiene volúmenes: el disco local se pierde en cada deploy y tiene un máximo de 4 GiB.",
@@ -316,6 +347,11 @@ export const PLATFORMS: Platform[] = [
     bestFor:
       "Equipos frontend que quieren añadir autenticación, datos y funciones serverless integrados con AWS.",
     notFor: "Equipos que quieren desplegar un contenedor propio o evitar el ecosistema de AWS.",
+    deploySteps: [
+      "Define el backend en TypeScript dentro de la carpeta amplify.",
+      "Conecta el repositorio en la consola de Amplify; amplify.yml describe el build.",
+      "Cada rama conectada tiene su propia URL y su propio backend."
+    ],
     rules: [
       "Al agotar una cuota de Basic, ese recurso se pausa hasta el mes siguiente y no se cobra.",
       "Cada build puede durar 1 hora como máximo.",
@@ -367,6 +403,11 @@ export const PLATFORMS: Platform[] = [
     bestFor:
       "Aplicaciones que necesitan PostgreSQL, autenticación y almacenamiento sin construir todo el backend desde cero.",
     notFor: "Alojar el frontend o una API Node.js ya hecha: las Edge Functions corren en Deno.",
+    deploySteps: [
+      "Crea un proyecto en el panel de Supabase.",
+      "Publica la API con supabase functions deploy.",
+      "Publica la web en otro proveedor, como Netlify: Supabase no aloja páginas web."
+    ],
     rules: [
       "Un proyecto gratis se pausa tras 1 semana sin actividad.",
       "El plan gratis permite 2 proyectos activos.",

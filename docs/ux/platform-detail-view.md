@@ -23,6 +23,9 @@ Data: `GET /api/platforms/:id`. All copy comes from `@deploypmp/core-data`.
 | | | bestFor (green)             | | notFor (red)                     | | |
 | | +-----------------------------+ +----------------------------------+ | |
 | |                                                                      | |
+| | <h2> Cómo se sube una app                                            | |
+| | 1. deploySteps[]                                                     | |
+| |                                                                      | |
 | | <h2> Reglas que debes conocer                                        | |
 | | - rules[]                                                            | |
 | |                                                                      | |
@@ -58,7 +61,8 @@ Data: `GET /api/platforms/:id`. All copy comes from `@deploypmp/core-data`.
 | | Su filosofía                   | |
 | | [Cuándo elegirla]              | |   the two-column blocks
 | | [Cuándo no elegirla]           | |   become one column
-| | Reglas, Fortalezas, Compromisos| |   under 640px
+| | Cómo se sube una app           | |   under 640px
+| | Reglas, Fortalezas, Compromisos| |
 | | Precios (label above value)    | |
 | | Qué incluye (chips wrap)       | |
 | | [Estimar costos]               | |

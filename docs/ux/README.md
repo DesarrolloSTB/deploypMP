@@ -29,7 +29,6 @@ Each view is drawn at two widths. The CSS also has steps in between.
 | 1200px and below | - | Smaller side padding |
 | 900px and below | Tablet | 2-column platform grid |
 | 640px and below | Mobile | "Menú" button, 1-column grid, estimator in 1 column |
-| 480px and below | Small mobile | "Estimar costos" header button hidden |
 | 360px | Smallest target | No horizontal page scroll; the table scrolls inside `.table-scroll` |
 
 ## Legend

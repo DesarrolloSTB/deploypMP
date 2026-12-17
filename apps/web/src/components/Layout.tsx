@@ -74,9 +74,6 @@ export function Layout({ children }: { children: ReactNode }) {
           </NavLink>
         </nav>
 
-        <Link className="topbar-cta" to="/estimate">
-          Estimar costos <span aria-hidden="true">↘</span>
-        </Link>
       </header>
 
       <main id={MAIN_ID} ref={mainRef} tabIndex={-1}>

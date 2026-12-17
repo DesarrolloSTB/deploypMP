@@ -89,7 +89,7 @@ export function HomePage() {
             decisión de infraestructura sea más sencilla.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#plataformas">
+            <a className="button button-primary" href="#comparativa">
               Comparar plataformas <span aria-hidden="true">↓</span>
             </a>
             <Link className="button button-quiet" to="/estimate">

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Platform } from "@deploypmp/core-data";
+import { FEATURE_LABELS } from "../lib/features";
 import { formatUsd } from "../lib/format";
 import { ariaSort, nextSort, sortPlatforms, type SortKey, type SortState } from "../lib/sort";
 import { CategoryBadge } from "./CategoryBadge";
@@ -63,10 +64,10 @@ export function ComparisonTable({
           <tr>
             {sortableHeader("name", "Plataforma")}
             <th scope="col">Categoría</th>
-            <th scope="col">Nivel gratis</th>
+            {FEATURE_LABELS.map(([key, label]) => (
+              <th scope="col" key={key}>{label}</th>
+            ))}
             {sortableHeader("price", "Precio base*")}
-            <th scope="col">Docker</th>
-            <th scope="col">Ideal para</th>
           </tr>
         </thead>
         <tbody>
@@ -78,12 +79,12 @@ export function ComparisonTable({
                 </Link>
               </th>
               <td><CategoryBadge category={platform.category} /></td>
-              <td><YesNo value={platform.features.freeTier} /></td>
+              {FEATURE_LABELS.map(([key]) => (
+                <td key={key}><YesNo value={platform.features[key]} /></td>
+              ))}
               <td className="table-price">
                 {formatUsd(platform.pricing.productionMonthlyUsd)} / mes
               </td>
-              <td><YesNo value={platform.features.docker} /></td>
-              <td className="best-for">{platform.bestFor}</td>
             </tr>
           ))}
         </tbody>

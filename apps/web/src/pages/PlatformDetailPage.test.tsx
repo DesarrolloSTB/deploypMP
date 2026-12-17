@@ -40,6 +40,7 @@ describe("PlatformDetailPage", () => {
     expect(within(section("Su filosofía")).getByText("Render philosophy")).toBeTruthy();
     expect(within(section("Cuándo elegirla")).getByText("Render best for")).toBeTruthy();
     expect(within(section("Cuándo no elegirla")).getByText("Sitios con mucha transferencia.")).toBeTruthy();
+    expect(within(section("Cómo se sube una app")).getByText("step")).toBeTruthy();
     expect(within(section("Fortalezas")).getByText("Deploys desde Git")).toBeTruthy();
 
     const source = screen.getByRole("link", { name: /Ver precios oficiales/ });

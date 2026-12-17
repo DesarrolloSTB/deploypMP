@@ -5,20 +5,10 @@ import { CategoryBadge } from "../components/CategoryBadge";
 import { ErrorState, LoadingState } from "../components/Status";
 import { ApiError, fetchPlatform } from "../lib/api";
 import { canRetry, errorMessage } from "../lib/errors";
+import { FEATURE_LABELS } from "../lib/features";
 import { formatDate, formatUsd, formatUsdRate } from "../lib/format";
 import { NotFoundPage } from "./NotFoundPage";
 import "./PlatformDetailPage.css";
-
-/** Labels of the feature flags, in the order they are shown. */
-export const FEATURE_LABELS: [keyof Platform["features"], string][] = [
-  ["frontend", "Frontend"],
-  ["backend", "Backend"],
-  ["database", "Base de datos"],
-  ["storage", "Almacenamiento"],
-  ["docker", "Docker"],
-  ["serverless", "Serverless"],
-  ["freeTier", "Plan gratis"]
-];
 
 /**
  * Text for an included amount and its extra price (DEP-78 content review):
@@ -60,6 +50,15 @@ function PlatformDetail({ platform }: { platform: Platform }) {
           <p>{platform.notFor}</p>
         </section>
       </div>
+
+      <section className="detail-block" aria-labelledby="detail-deploy">
+        <h2 id="detail-deploy">Cómo se sube una app</h2>
+        <ol className="detail-list">
+          {platform.deploySteps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </section>
 
       <section className="detail-block" aria-labelledby="detail-rules">
         <h2 id="detail-rules">Reglas que debes conocer</h2>

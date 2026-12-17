@@ -10,7 +10,7 @@ Every route renders inside this shell.
 | <Saltar al contenido>   (hidden until it receives keyboard focus)        |
 +--------------------------------------------------------------------------+
 | header                                                                   |
-| deployMP              <Plataformas>  <Estimador>       [Estimar costos]  |
+| deployMP                                    <Plataformas>  <Estimador>   |
 |                        ^ aria-current="page" on the active link          |
 +--------------------------------------------------------------------------+
 | main#contenido (tabIndex -1)                                             |
@@ -54,6 +54,5 @@ Every route renders inside this shell.
 | Navigation | `nav aria-label="Navegación principal"`; active link is bold and has `aria-current="page"` |
 | Menu button | Shown at 640px and below; `aria-expanded` and `aria-controls="menu-principal"` |
 | Closing the menu | Escape (focus returns to the button), choosing a link, or any route change |
-| Header CTA | "Estimar costos" link to `/estimate`; hidden at 480px and below |
 | Route change | Scroll to top and move focus to `main` |
 | Footer | Outside `main`; "Volver arriba" jumps to `#top` |

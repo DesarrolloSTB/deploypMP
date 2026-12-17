@@ -12,6 +12,7 @@ The web app shows this text as it is: no page has its own copy of it.
 | `philosophy`             | "Su filosofía"                        | philosophy   | One sentence, 90 to 160 characters, starts with a verb in third person ("Ofrece", "Prioriza", "Reduce")       |
 | `bestFor`                | "Cuándo elegirla"                     | whenToUse    | Who or what it fits, 50 to 120 characters                                                                     |
 | `notFor`                 | "Cuándo no elegirla"                  | whenNotToUse | The concrete case where it does not fit, 50 to 120 characters; after a colon, the reason if it is not obvious |
+| `deploySteps`            | "Cómo se sube una app"                | -            | Full sentences that end with a period, in the order they are done                                             |
 | `rules`                  | "Reglas que debes conocer"            | -            | Full sentences that end with a period, with the number or limit                                               |
 | `strengths`, `tradeoffs` | "Fortalezas", "Compromisos"           | -            | Short phrases, no final period                                                                                |
 
