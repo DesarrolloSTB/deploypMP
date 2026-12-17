@@ -16,6 +16,29 @@ el catálogo y el cálculo de costos mediante `@deploypmp/core-data`.
 - **Cómo se publica**: cada proveedor tiene un entorno QA (rama `qa`) y uno PROD
   (rama `main`). GitHub Actions valida y despliega en todos.
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+  user[Navegador] --> web[apps/web<br/>React + Vite]
+  web -- "fetch VITE_API_URL" --> api[apps/api<br/>Fastify]
+  web --> core[packages/core-data<br/>tipos, catálogo, estimador]
+  api --> core
+  config[packages/config<br/>tsconfig, ESLint, Vitest] -.-> web
+  config -.-> api
+  gh[GitHub Actions<br/>ci.yml + deploy-*.yml] --> providers[8 proveedores<br/>QA y PROD]
+  providers --> web
+  providers --> api
+```
+
+- `apps/web` es una SPA estática: se construye con `VITE_API_URL` apuntando a la
+  API del mismo proveedor y entorno.
+- `apps/api` expone `/health` y `/api/*`. Se ejecuta como contenedor (Render,
+  Railway, Heroku, DigitalOcean) o como función (Vercel, Netlify, Amplify,
+  Supabase).
+- Las reglas de dependencias entre paquetes están en
+  [docs/architecture.md](docs/architecture.md).
+
 ## Requisitos
 
 - Node.js 22 o posterior
