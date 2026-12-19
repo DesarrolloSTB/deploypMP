@@ -49,20 +49,6 @@
   background: var(--color-surface-muted);
 }
 
-.comparison-table tbody tr.comparison-row-highlight {
-  background: var(--color-primary-soft);
-}
-
-.comparison-table tbody tr.comparison-row-highlight th:first-child {
-  background: var(--color-primary-soft);
-  color: var(--color-primary-strong);
-}
-
-.comparison-table tbody tr.comparison-row-highlight:hover,
-.comparison-table tbody tr.comparison-row-highlight:hover th:first-child {
-  background: var(--color-primary-border);
-}
-
 .row-link {
   color: inherit;
   text-decoration: none;
@@ -98,6 +84,11 @@
   z-index: 1;
   background: var(--color-surface);
   box-shadow: 1px 0 0 var(--color-border-soft);
+}
+
+.comparison-table tr[aria-current],
+.comparison-table tr[aria-current] th:first-child {
+  background: var(--color-primary-soft);
 }
 
 .comparison-table thead th:first-child,

@@ -17,6 +17,8 @@ export function makePlatform(input: PlatformInput): Platform {
     name: input.name,
     category: input.category,
     tagline: `${input.name} tagline`,
+    whatIs: `${input.name} what is`,
+    howItWorks: `${input.name} how it works`,
     philosophy: `${input.name} philosophy`,
     bestFor: `${input.name} best for`,
     notFor: `${input.name} not for`,

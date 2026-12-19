@@ -8,7 +8,9 @@ The web app shows this text as it is: no page has its own copy of it.
 
 | Catalog field            | Shown in the web as                   | Jira name    | Rule                                                                                                          |
 | ------------------------ | ------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------- |
-| `tagline`                | Text under the name (card and detail) | -            | One sentence, 30 to 70 characters                                                                             |
+| `tagline`                | Text under the name in the card       | -            | One sentence, 30 to 70 characters                                                                             |
+| `whatIs`                 | "Qué es"                              | -            | One sentence, 80 to 120 characters: the type of service and what it is used for                               |
+| `howItWorks`             | "Cómo funciona"                       | -            | One sentence, 80 to 130 characters: how it runs the web and the API                                           |
 | `philosophy`             | "Su filosofía"                        | philosophy   | One sentence, 90 to 160 characters, starts with a verb in third person ("Ofrece", "Prioriza", "Reduce")       |
 | `bestFor`                | "Cuándo elegirla"                     | whenToUse    | Who or what it fits, 50 to 120 characters                                                                     |
 | `notFor`                 | "Cuándo no elegirla"                  | whenNotToUse | The concrete case where it does not fit, 50 to 120 characters; after a colon, the reason if it is not obvious |

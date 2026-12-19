@@ -11,8 +11,8 @@ export const EMPTY_TABLE_MESSAGE = "No hay plataformas que coincidan con tus fil
 interface ComparisonTableProps {
   platforms: Platform[];
   caption?: string;
-  /** Optional platform slug whose row should be visually highlighted. */
-  highlight?: string;
+  /** Slug of the row to highlight. */
+  current?: string;
   /** Current sort. Without it the rows keep the order they arrive in. */
   sort?: SortState;
   /** When given, the "Plataforma" and "Precio base" headers become sort buttons. */
@@ -32,7 +32,7 @@ const SORT_ICON = { ascending: "\u2191", descending: "\u2193", none: "\u2195" } 
 export function ComparisonTable({
   platforms,
   caption = "Comparativa de plataformas de despliegue",
-  highlight,
+  current,
   sort,
   onSortChange
 }: ComparisonTableProps) {
@@ -60,28 +60,23 @@ export function ComparisonTable({
   };
 
   return (
-    <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>
-      <table className="comparison-table">
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr>
-            {sortableHeader("name", "Plataforma")}
-            <th scope="col">Categoría</th>
-            {FEATURE_LABELS.map(([key, label]) => (
-              <th scope="col" key={key}>{label}</th>
-            ))}
-            {sortableHeader("price", "Precio base*")}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((platform) => {
-            const isHighlighted = highlight === platform.slug;
-            return (
-              <tr
-                key={platform.slug}
-                className={isHighlighted ? "comparison-row-highlight" : undefined}
-                aria-current={isHighlighted ? "true" : undefined}
-              >
+    <>
+      <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>
+        <table className="comparison-table">
+          <caption className="sr-only">{caption}</caption>
+          <thead>
+            <tr>
+              {sortableHeader("name", "Plataforma")}
+              <th scope="col">Categoría</th>
+              {FEATURE_LABELS.map(([key, label]) => (
+                <th scope="col" key={key}>{label}</th>
+              ))}
+              {sortableHeader("price", "Precio base*")}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((platform) => (
+              <tr key={platform.slug} aria-current={platform.slug === current || undefined}>
                 <th scope="row">
                   <Link className="row-link" to={`/platforms/${platform.slug}`}>
                     {platform.name}
@@ -95,10 +90,14 @@ export function ComparisonTable({
                   {formatUsd(platform.pricing.productionMonthlyUsd)} / mes
                 </td>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="table-footnote">
+        * Precio de entrada orientativo en USD. No representa una cotización;
+        consulta el sitio oficial para límites, consumo e impuestos.
+      </p>
+    </>
   );
 }

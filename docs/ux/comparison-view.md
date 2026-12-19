@@ -14,7 +14,7 @@ Goal: help the user understand the 8 platforms and compare them quickly.
 | [Comparar plataformas]  [Estimar costos]             |  aria-hidden)  |  |
 | 01 Explora   02 Compara   03 Estima                  +----------------+  |
 +--------------------------------------------------------------------------+
-| Una decisión de arquitectura, no solo un precio.   DATOS CENTRALIZADOS   |
+| Estás viendo el despliegue de Render.   <Ver qué es, cuánto cuesta...>   |
 +--------------------------------------------------------------------------+
 | 01 / DIRECTORIO                                                          |
 | <h2> Ocho formas de llevar tu app a producción.    Short intro text      |
