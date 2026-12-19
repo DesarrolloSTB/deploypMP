@@ -74,6 +74,7 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+          VITE_HOST_PLATFORM: ${{ matrix.provider }}
         run: |
           pnpm install --frozen-lockfile
           if [ "${{ inputs.environment }}" = "production" ]; then
@@ -143,6 +144,7 @@ jobs:
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.SUPABASE_NETLIFY_SITE_ID }}
+          VITE_HOST_PLATFORM: ${{ matrix.provider }}
         run: |
           pnpm install --frozen-lockfile
           # La web agrega /api a cada ruta, y la URL de la funcion ya termina en /api

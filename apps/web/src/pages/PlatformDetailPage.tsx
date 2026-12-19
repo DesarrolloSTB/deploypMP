@@ -22,14 +22,20 @@ export function usageText(included: number, unit: "GB" | "minutos", extraUsd: nu
   return base ? `${base}, luego ${price}` : price;
 }
 
-function PlatformDetail({ platform }: { platform: Platform }) {
+function PlatformDetail({
+  platform,
+  isHostLanding = false
+}: {
+  platform: Platform;
+  isHostLanding?: boolean;
+}) {
   const { pricing } = platform;
 
   return (
     <article className="platform-detail" aria-labelledby="platform-title">
       <header className="detail-header">
         <CategoryBadge category={platform.category} />
-        <h1 className="detail-title" id="platform-title">
+        <h1 className={isHostLanding ? "detail-title detail-title-host" : "detail-title"} id="platform-title">
           {platform.name}
         </h1>
       </header>
@@ -142,8 +148,19 @@ function PlatformDetail({ platform }: { platform: Platform }) {
   );
 }
 
-export function PlatformDetailPage() {
-  const { id = "" } = useParams<{ id: string }>();
+/**
+ * Detail of one platform. With `slug` it ignores the route: "/" uses it to show the
+ * platform that hosts the deployment (DEP-139, VITE_HOST_PLATFORM).
+ */
+export function PlatformDetailPage({
+  slug,
+  isHostLanding = false
+}: {
+  slug?: string;
+  isHostLanding?: boolean;
+} = {}) {
+  const { id: routeId = "" } = useParams<{ id: string }>();
+  const id = slug ?? routeId;
   const [platform, setPlatform] = useState<Platform | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -181,9 +198,11 @@ export function PlatformDetailPage() {
   return (
     <>
       <section className="section detail-section">
-        <Link className="text-link back-link" to="/">
-          <span aria-hidden="true">←</span> Volver a plataformas
-        </Link>
+        {!isHostLanding && (
+          <Link className="text-link back-link" to="/">
+            <span aria-hidden="true">←</span> Volver a plataformas
+          </Link>
+        )}
 
         {loading && <LoadingState message="Cargando plataforma..." />}
         {!loading && error !== null && (
@@ -194,7 +213,7 @@ export function PlatformDetailPage() {
           />
         )}
 
-        {platform && <PlatformDetail platform={platform} />}
+        {platform && <PlatformDetail platform={platform} isHostLanding={isHostLanding} />}
       </section>
       {platform && <PlatformComparison slug={platform.slug} />}
     </>

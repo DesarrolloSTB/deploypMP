@@ -13,6 +13,11 @@
   margin-bottom: 0;
 }
 
+/* DEP-139: bigger name when "/" shows the platform that hosts the deployment. */
+.detail-header .detail-title-host {
+  font-size: clamp(44px, 6vw, 68px);
+}
+
 .detail-block h2 {
   margin: 0 0 var(--space-2);
   color: var(--color-text);
