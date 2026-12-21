@@ -1,6 +1,6 @@
 import { PLATFORMS } from "@deploypmp/core-data";
 import { describe, expect, it } from "vitest";
-import { findHost } from "./host";
+import { deploymentName, findHost } from "./host";
 
 describe("findHost", () => {
   it.each([
@@ -19,5 +19,13 @@ describe("findHost", () => {
 
   it("returns undefined in local", () => {
     expect(findHost("localhost")).toBeUndefined();
+  });
+});
+
+describe("deploymentName", () => {
+  it("prefers VITE_HOST_PLATFORM, then the domain", () => {
+    expect(deploymentName("deploypmp.amplify.app", "vercel")).toBe("Vercel");
+    expect(deploymentName("deploypmp-web-qa.onrender.com", null)).toBe("Render");
+    expect(deploymentName("localhost", null)).toBeUndefined();
   });
 });
