@@ -16,7 +16,7 @@ applications:
             - corepack enable && pnpm install
         build:
           commands:
-            - pnpm exec turbo run build --filter=web
+            - VITE_HOST_PLATFORM=amplify pnpm exec turbo run build --filter=web
       artifacts:
         baseDirectory: dist
         files:
