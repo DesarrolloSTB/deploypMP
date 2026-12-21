@@ -479,5 +479,66 @@ export const PLATFORMS: Platform[] = [
       serverless: true,
       freeTier: true
     }
+  },
+  {
+    slug: "aws-elastic-beanstalk",
+    name: "AWS Elastic Beanstalk",
+    category: "Cloud",
+    tagline: "PaaS administrada sobre EC2 para publicar aplicaciones en AWS.",
+    whatIs:
+      "El servicio de AWS para desplegar aplicaciones web y APIs sobre instancias EC2 administradas sin configurar servidores.",
+    howItWorks:
+      "Subes un paquete ZIP o imagen y Elastic Beanstalk aprovisiona la instancia EC2, el runtime y la red automáticamente.",
+    philosophy:
+      "Automatiza el aprovisionamiento y las actualizaciones de tu aplicación en AWS manteniendo acceso directo a los recursos EC2 subyacentes.",
+    bestFor:
+      "Equipos que quieren desplegar en AWS con control de instancias EC2 sin gestionar scripts de infraestructura.",
+    notFor:
+      "Proyectos pequeños que buscan despliegues instantáneos desde Git sin configurar roles ni permisos IAM.",
+    deploySteps: [
+      "Crea la aplicación y el entorno web en Elastic Beanstalk con Node.js 22 en instancia única t3.micro.",
+      "Configura las variables SERVE_STATIC=true y NODE_ENV=production en las propiedades del entorno.",
+      "Compila el monorepo y sube el paquete ZIP mediante la consola o el workflow de GitHub Actions."
+    ],
+    rules: [
+      "El servicio Elastic Beanstalk no tiene cargo adicional; solo se facturan los recursos EC2, EBS, IPv4 y S3 usados.",
+      "La capa gratuita de AWS cubre 750 horas al mes de t3.micro durante los primeros 12 meses.",
+      "El modo instancia única evita el costo fijo de un Application Load Balancer."
+    ],
+    strengths: [
+      "Control directo de instancias EC2 y variables de entorno",
+      "Integración nativa con IAM, S3 y CloudWatch en AWS",
+      "Actualizaciones de versión con rollback sencillo"
+    ],
+    tradeoffs: [
+      "Requiere empaquetar dependencias compiladas para Linux en el ZIP",
+      "Los despliegues tardan varios minutos al aprovisionar EC2"
+    ],
+    pricing: {
+      hobbyMonthlyUsd: 0,
+      productionMonthlyUsd: 11,
+      model:
+        "Sin costo extra por el servicio; pagas la instancia EC2 (gratis 12 meses en capa gratuita, luego desde USD 11/mes con IPv4).",
+      caveat:
+        "Activar balanceador de carga o base de datos RDS suma cargos fijos mensuales adicionales.",
+      usage: {
+        compute: "USD 0.0104 por hora en t3.micro más USD 0.005 por hora de IPv4 pública",
+        includedBandwidthGb: 100,
+        bandwidthGbUsd: 0.09,
+        includedBuildMinutes: 0,
+        buildMinuteUsd: null
+      },
+      officialUrl: "https://aws.amazon.com/elasticbeanstalk/pricing/",
+      checkedAt: "2026-12-21"
+    },
+    features: {
+      frontend: true,
+      backend: true,
+      database: false,
+      storage: true,
+      docker: true,
+      serverless: false,
+      freeTier: true
+    }
   }
 ];

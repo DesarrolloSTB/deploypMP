@@ -14,7 +14,8 @@ const HOSTS: [string, Host][] = [
   ["railway.app", { slug: "railway", name: "Railway" }],
   ["herokuapp.com", { slug: "heroku", name: "Heroku" }],
   ["ondigitalocean.app", { slug: "digitalocean-app-platform", name: "DigitalOcean" }],
-  ["amplify", { slug: "aws-amplify", name: "AWS Amplify" }]
+  ["amplify", { slug: "aws-amplify", name: "AWS Amplify" }],
+  ["elasticbeanstalk.com", { slug: "aws-elastic-beanstalk", name: "AWS Elastic Beanstalk" }]
 ];
 
 /** Platform of the deployment the user is visiting, or undefined in local. */

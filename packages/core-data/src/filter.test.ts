@@ -8,8 +8,8 @@ const slugs = (filters: PlatformFilters) =>
     .sort();
 
 describe("filterPlatforms", () => {
-  it("returns the 8 platforms without filters", () => {
-    expect(slugs({})).toHaveLength(8);
+  it("returns the 9 platforms without filters", () => {
+    expect(slugs({})).toHaveLength(9);
   });
 
   it("filters by category", () => {
