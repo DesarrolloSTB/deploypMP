@@ -10,14 +10,12 @@
 }
 
 .detail-header .detail-title {
-  margin-bottom: var(--space-2);
+  margin-bottom: 0;
 }
 
-.detail-tagline {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-lg);
-  line-height: 1.6;
+/* DEP-139: bigger name when "/" shows the platform that hosts the deployment. */
+.detail-header .detail-title-host {
+  font-size: clamp(44px, 6vw, 68px);
 }
 
 .detail-block h2 {
@@ -127,35 +125,6 @@
 .detail-checked {
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
-}
-
-.detail-features {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.detail-features li {
-  display: inline-flex;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.detail-features .yes {
-  background: var(--color-cat-paas-bg);
-  color: var(--color-success-text);
-}
-
-.detail-features .no {
-  background: var(--color-surface-muted);
-  color: var(--color-text-subtle);
-  text-decoration: line-through;
 }
 
 .detail-actions {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { CourseInfo } from "./CourseInfo";
 import "./Layout.css";
 
 const MAIN_ID = "contenido";
@@ -43,6 +44,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <a className="skip-link" href={`#${MAIN_ID}`}>
         Saltar al contenido
       </a>
+
+      <CourseInfo />
 
       <header className="topbar" id="top">
         <Link className="wordmark" to="/" aria-label="deployMP, inicio">

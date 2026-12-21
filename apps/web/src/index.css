@@ -38,7 +38,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .hero-content { position: relative; z-index: 1; }
-.pill, .eyebrow, .hero-footnote, .intro-strip > span {
+.pill, .eyebrow, .hero-footnote {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: 0.08em;
@@ -103,7 +103,7 @@ h1 span { color: var(--color-primary); }
 
 .intro-strip p { margin: 0; color: var(--color-text-muted); font-size: var(--text-md); }
 .intro-strip strong { color: var(--color-text); }
-.intro-strip > span { flex-shrink: 0; color: var(--color-text-subtle); font-size: var(--text-2xs); }
+.intro-strip .text-link { margin-top: 0; font-size: var(--text-sm); }
 
 .section { max-width: var(--container-max); margin: auto; padding: 92px 0; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 44px; margin-bottom: var(--space-8); }

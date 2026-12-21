@@ -6,6 +6,10 @@ export const PLATFORMS: Platform[] = [
     name: "Vercel",
     category: "Frontend",
     tagline: "Despliegue frontend con una vista previa por cada cambio.",
+    whatIs:
+      "Una plataforma en la nube para publicar páginas web y funciones, creada por el equipo de Next.js.",
+    howItWorks:
+      "Sirve la web desde una red global (CDN) y ejecuta el backend como funciones que arrancan cuando llega una petición.",
     philosophy:
       "Acerca el despliegue al flujo de trabajo del frontend: cada cambio puede generar una vista previa y la infraestructura escala bajo demanda.",
     bestFor:
@@ -62,6 +66,9 @@ export const PLATFORMS: Platform[] = [
     name: "Netlify",
     category: "Frontend",
     tagline: "Sitios y apps web con deploy continuo y funciones en el edge.",
+    whatIs: "Una plataforma para publicar sitios web estáticos y añadirles funciones de backend.",
+    howItWorks:
+      "Construye la web, la reparte desde una CDN y ejecuta el backend como funciones que arrancan cuando llega una petición.",
     philosophy:
       "Automatiza el ciclo de vida de un sitio moderno integrando build, deploy, distribución y funciones en un mismo flujo.",
     bestFor: "Sitios estáticos, Jamstack, documentación y equipos que priorizan deploy previews.",
@@ -118,6 +125,10 @@ export const PLATFORMS: Platform[] = [
     name: "Render",
     category: "PaaS",
     tagline: "Servicios web, workers y bases de datos sin gestionar servidores.",
+    whatIs:
+      "Una plataforma como servicio (PaaS) para alojar APIs, webs, tareas en segundo plano y bases de datos.",
+    howItWorks:
+      "Corre tu API en un contenedor y sirve la web estática desde una CDN, sin que administres el servidor.",
     philosophy:
       "Ofrece una abstracción PaaS directa: conectar un repositorio, elegir un servicio y dejar que la plataforma gestione el despliegue.",
     bestFor:
@@ -175,6 +186,10 @@ export const PLATFORMS: Platform[] = [
     name: "Railway",
     category: "PaaS",
     tagline: "Servicios agrupados por proyecto y pago según el consumo.",
+    whatIs:
+      "Una plataforma como servicio (PaaS) para desplegar varios servicios y bases de datos en un mismo proyecto.",
+    howItWorks:
+      "Construye tu código como un contenedor, lo mantiene encendido y cobra por la CPU y la memoria que usa.",
     philosophy:
       "Prioriza llevar una aplicación de código a un entorno desplegado rápidamente y cobrar según los recursos consumidos.",
     bestFor:
@@ -231,6 +246,10 @@ export const PLATFORMS: Platform[] = [
     name: "Heroku",
     category: "PaaS",
     tagline: "PaaS administrado con ecosistema maduro de add-ons.",
+    whatIs:
+      "Una de las primeras plataformas como servicio (PaaS): alojas tu app sin configurar servidores.",
+    howItWorks:
+      "Convierte tu código en un paquete ejecutable y lo corre en contenedores llamados dynos.",
     philosophy:
       "Reduce la carga operativa de desplegar aplicaciones mediante buildpacks, dynos y servicios gestionados.",
     bestFor:
@@ -286,6 +305,10 @@ export const PLATFORMS: Platform[] = [
     name: "DigitalOcean App Platform",
     category: "PaaS",
     tagline: "PaaS administrado dentro del ecosistema DigitalOcean.",
+    whatIs:
+      "El servicio PaaS de DigitalOcean: publica webs, APIs y contenedores sin administrar máquinas virtuales.",
+    howItWorks:
+      "Construye tu repositorio, corre la API en contenedores de tamaño fijo y sirve la web estática desde una CDN.",
     philosophy:
       "Simplifica el deploy de aplicaciones mientras ofrece una ruta de crecimiento hacia otros servicios de DigitalOcean.",
     bestFor:
@@ -342,6 +365,10 @@ export const PLATFORMS: Platform[] = [
     name: "AWS Amplify (Gen 2)",
     category: "Cloud",
     tagline: "Experiencia full-stack sobre servicios de AWS.",
+    whatIs:
+      "El servicio de AWS para publicar aplicaciones web y conectarlas con un backend en la misma nube.",
+    howItWorks:
+      "Construye y publica la web desde Git, y crea el backend en AWS a partir de código TypeScript.",
     philosophy:
       "Combina herramientas de frontend y definición de backend con la amplitud de servicios y regiones de AWS.",
     bestFor:
@@ -398,6 +425,10 @@ export const PLATFORMS: Platform[] = [
     name: "Supabase",
     category: "Backend as a Service",
     tagline: "Backend open source con PostgreSQL administrado.",
+    whatIs:
+      "Un backend como servicio (BaaS): una base PostgreSQL lista, con autenticación, archivos y funciones.",
+    howItWorks:
+      "Crea una base PostgreSQL, genera una API sobre ella y ejecuta tu propio código en Edge Functions.",
     philosophy:
       "Acelera el desarrollo del backend exponiendo una base PostgreSQL junto con autenticación, almacenamiento y APIs.",
     bestFor:

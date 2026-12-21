@@ -181,7 +181,8 @@ trae el catálogo de `@deploypmp/core-data`, sin textos de relleno:
 
 | Bloque | Campo del catálogo |
 | --- | --- |
-| Categoría, nombre y frase | `category` (badge), `name` (`h1`), `tagline` |
+| Categoría y nombre | `category` (badge), `name` (`h1`) |
+| Qué es / Cómo funciona | `whatIs` / `howItWorks` |
 | Su filosofía | `philosophy` |
 | Cuándo elegirla / Cuándo no elegirla | `bestFor` / `notFor` |
 | Cómo se sube una app | `deploySteps` |
@@ -189,7 +190,7 @@ trae el catálogo de `@deploypmp/core-data`, sin textos de relleno:
 | Fortalezas / Compromisos | `strengths` / `tradeoffs` |
 | Precios | `pricing`: Hobby, Producción, modelo, cómputo, ancho de banda y minutos incluidos con su precio extra, `caveat` |
 | Fuente | `pricing.officialUrl` (se abre en otra pestaña) y la fecha `pricing.checkedAt` |
-| Qué incluye | `features` (Sí / No; el lector de pantalla oye "sí" o "no") |
+| Frente a las demás | `ComparisonTable` con todas las plataformas y la actual resaltada |
 
 - Si la API responde 404 (por ejemplo `/platforms/unknown`), se muestra la
   página "Plataforma no encontrada." con un enlace a todas las plataformas.
