@@ -7,10 +7,42 @@ on:
         description: Entorno de GitHub que aporta las variables y secretos
         required: true
         type: string
+      provider:
+        description: Proveedor específico o all
+        required: false
+        default: all
+        type: string
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Entorno a desplegar
+        type: choice
+        required: true
+        default: qa
+        options:
+          - qa
+          - production
+      provider:
+        description: Proveedor a desplegar (o all para todos)
+        type: choice
+        required: true
+        default: elasticbeanstalk
+        options:
+          - all
+          - elasticbeanstalk
+          - vercel
+          - netlify
+          - render
+          - railway
+          - heroku
+          - digitalocean
+          - amplify
+          - supabase
 
 jobs:
   deploy:
     name: ${{ matrix.provider }}
+    if: ${{ (inputs.provider || 'all') == 'all' || inputs.provider == matrix.provider }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     env:
@@ -183,7 +215,7 @@ jobs:
 
           rm -rf /tmp/eb-bundle deploy-eb.zip
           pnpm --filter=api deploy --prod /tmp/eb-bundle/apps/api
-          cp Procfile package.json /tmp/eb-bundle/
+          printf 'web: PORT=${PORT:-8080} node apps/api/dist/index.js\n' > /tmp/eb-bundle/Procfile
           mkdir -p /tmp/eb-bundle/apps/web
           cp -r apps/web/dist /tmp/eb-bundle/apps/web/dist
           (cd /tmp/eb-bundle && zip -qr "$GITHUB_WORKSPACE/deploy-eb.zip" .)
