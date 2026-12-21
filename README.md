@@ -7,13 +7,45 @@ La aplicación presenta filosofía, casos de uso, capacidades y referencias de
 precio. El frontend React consume una API Fastify; ambas aplicaciones comparten
 el catálogo y el cálculo de costos mediante `@deploypmp/core-data`.
 
+## Resumen
+
+- **Qué es**: una aplicación de referencia que se despliega igual en 8
+  proveedores para comparar su filosofía, configuración y costo.
+- **Qué hace**: catálogo filtrable y ordenable, ficha de cada plataforma, guía de
+  decisión (PaaS, Jamstack o BaaS) y estimador de costos por uso.
+- **Cómo se publica**: cada proveedor tiene un entorno QA (rama `qa`) y uno PROD
+  (rama `main`). GitHub Actions valida y despliega en todos.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  user[Navegador] --> web[apps/web<br/>React + Vite]
+  web -- "fetch VITE_API_URL" --> api[apps/api<br/>Fastify]
+  web --> core[packages/core-data<br/>tipos, catálogo, estimador]
+  api --> core
+  config[packages/config<br/>tsconfig, ESLint, Vitest] -.-> web
+  config -.-> api
+  gh[GitHub Actions<br/>ci.yml + deploy-*.yml] --> providers[8 proveedores<br/>QA y PROD]
+  providers --> web
+  providers --> api
+```
+
+- `apps/web` es una SPA estática: se construye con `VITE_API_URL` apuntando a la
+  API del mismo proveedor y entorno.
+- `apps/api` expone `/health` y `/api/*`. Se ejecuta como contenedor (Render,
+  Railway, Heroku, DigitalOcean) o como función (Vercel, Netlify, Amplify,
+  Supabase).
+- Las reglas de dependencias entre paquetes están en
+  [docs/architecture.md](docs/architecture.md).
+
 ## Requisitos
 
 - Node.js 22 o posterior
 - Corepack habilitado (incluido con Node.js)
 - pnpm 9.15.4, fijado en `package.json`
 
-## Inicio local en Windows PowerShell
+## Inicio rápido (Windows PowerShell)
 
 Desde la carpeta raíz del repositorio:
 
@@ -77,12 +109,42 @@ desarrollo local y está excluido de Git.
 
 ## QA y producción
 
-- `qa`: rama y entorno de validación; construye con `pnpm build` y `VITE_API_URL` apuntando a la API QA.
-- `main`: rama de producción; construye con `pnpm build` y `VITE_API_URL` apuntando a la API PROD.
-- El workflow `.github/workflows/ci.yml` ejecuta la comprobación de tipos y el
-  build en pull requests y pushes a ambas ramas.
-- Configura las URLs de API, dominios, variables y despliegues en cada hosting.
-  El workflow valida el código, pero no publica automáticamente en un proveedor.
+| Entorno | Rama   | Workflow                            | GitHub Environment |
+| ------- | ------ | ----------------------------------- | ------------------ |
+| QA      | `qa`   | `.github/workflows/deploy-qa.yml`   | `qa`               |
+| PROD    | `main` | `.github/workflows/deploy-prod.yml` | `production`       |
+
+- `.github/workflows/ci.yml` ejecuta lint, tipos, tests y build en cada pull
+  request y push a `qa` y `main`.
+- Después de CI, `.github/workflows/deploy-provider.yml` despliega en los 8
+  proveedores en paralelo y comprueba `<API>/health` y la web de cada uno.
+- Cada proveedor lee sus URLs de las variables `<PROVEEDOR>_API_URL` y
+  `<PROVEEDOR>_WEB_URL` del GitHub Environment; los tokens son secretos del
+  environment. El detalle está en [infra/ENVIRONMENTS.md](infra/ENVIRONMENTS.md).
+- El environment `production` pide la aprobación de un revisor antes de
+  desplegar. El flujo de ramas está en [docs/branching.md](docs/branching.md).
+
+## URLs de QA y producción
+
+Fuente de verdad: variables `*_WEB_URL` y `*_API_URL` de los GitHub Environments
+`qa` y `production`. "Pendiente" significa que el despliegue de ese proveedor
+todavía no responde o no está confirmado; actualiza la fila cuando lo esté.
+
+| Proveedor         | Categoría | Web QA                                                        | API QA                                                          | Web PROD                                                          | API PROD                                                          |
+| ----------------- | --------- | ------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Vercel            | Frontend  | [deploypmp-web-qa](https://deploypmp-web-qa.vercel.app)       | [/health](https://deploypmp-api-qa.vercel.app/health)           | [deploypmp-web](https://deploypmp-web.vercel.app)                 | [/health](https://deploypmp-api.vercel.app/health)                |
+| Netlify           | Frontend  | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| Render            | PaaS      | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| Railway           | PaaS      | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| Heroku            | PaaS      | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| DigitalOcean      | PaaS      | [deploypmp-qa](https://deploypmp-qa-vneyd.ondigitalocean.app) | [/health](https://deploypmp-qa-vneyd.ondigitalocean.app/health) | [deploypmp-prod](https://deploypmp-prod-sjmpq.ondigitalocean.app) | [/health](https://deploypmp-prod-sjmpq.ondigitalocean.app/health) |
+| AWS Amplify Gen 2 | Cloud     | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+| Supabase          | BaaS      | Pendiente                                                     | Pendiente                                                       | Pendiente                                                         | Pendiente                                                         |
+
+Guías de cada proveedor: [infra/vercel](infra/vercel/README.md),
+[infra/digitalocean](infra/digitalocean/README.md),
+[infra/railway](infra/railway/README.md), [infra/amplify](infra/amplify/README.md)
+y [infra/ENVIRONMENTS.md](infra/ENVIRONMENTS.md).
 
 ## API
 
