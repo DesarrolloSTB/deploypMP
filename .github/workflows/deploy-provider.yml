@@ -42,7 +42,6 @@ on:
 jobs:
   deploy:
     name: ${{ matrix.provider }}
-    if: ${{ (inputs.provider || 'all') == 'all' || inputs.provider == matrix.provider }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     env:
@@ -52,18 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        provider:
-          [
-            vercel,
-            netlify,
-            render,
-            railway,
-            heroku,
-            digitalocean,
-            amplify,
-            supabase,
-            elasticbeanstalk
-          ]
+        provider: ${{ (inputs.provider == '' || inputs.provider == 'all') && fromJSON('["vercel","netlify","render","railway","heroku","digitalocean","amplify","supabase","elasticbeanstalk"]') || fromJSON(format('["{0}"]', inputs.provider)) }}
     steps:
       - name: Obtener código
         uses: actions/checkout@v4
