@@ -1,8 +1,6 @@
 import type {
   CostEstimate,
   CostInput,
-  EstimateInput,
-  EstimateResult,
   Platform,
   PlatformFilters
 } from "@deploypmp/core-data";
@@ -73,18 +71,6 @@ export function fetchPlatforms(
 /** GET /api/platforms/:slug */
 export function fetchPlatform(slug: string, signal?: AbortSignal): Promise<Platform> {
   return request<Platform>(`/api/platforms/${encodeURIComponent(slug)}`, { signal });
-}
-
-/** POST /api/estimate/compare */
-export function estimateCost(
-  input: EstimateInput,
-  signal?: AbortSignal
-): Promise<EstimateResult> {
-  return request<EstimateResult>("/api/estimate/compare", {
-    method: "POST",
-    body: JSON.stringify(input),
-    signal
-  });
 }
 
 /** POST /api/estimate: monthly cost of one platform with a QA/PROD breakdown. */

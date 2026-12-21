@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { CourseInfo } from "./CourseInfo";
 import "./Layout.css";
 
 const MAIN_ID = "contenido";
@@ -44,6 +45,8 @@ export function Layout({ children }: { children: ReactNode }) {
         Saltar al contenido
       </a>
 
+      <CourseInfo />
+
       <header className="topbar" id="top">
         <Link className="wordmark" to="/" aria-label="deployMP, inicio">
           deploy<span>MP</span>
@@ -74,9 +77,6 @@ export function Layout({ children }: { children: ReactNode }) {
           </NavLink>
         </nav>
 
-        <Link className="topbar-cta" to="/estimate">
-          Estimar costos <span aria-hidden="true">↘</span>
-        </Link>
       </header>
 
       <main id={MAIN_ID} ref={mainRef} tabIndex={-1}>

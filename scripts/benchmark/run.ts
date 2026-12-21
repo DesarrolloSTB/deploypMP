@@ -7,13 +7,27 @@ const RUNS = 3;
 const REPO = "DesarrolloSTB/deploypMP";
 const OUTPUT = new URL("../../docs/benchmark/results.json", import.meta.url);
 
-/** PROD APIs. Add each provider when its URL is live. */
+/**
+ * PROD APIs and the region where each one runs. Add each provider when its URL is live.
+ * Netlify is left out: its sites stopped answering during this load (see docs/benchmark/README.md).
+ */
 const TARGETS = [
-  { slug: "heroku", job: "heroku", api: "https://deploypmp-prod-ffc603da7571.herokuapp.com/api" },
-  { slug: "render", job: "render", api: "https://deploypmp-api-prod.onrender.com/api" },
+  {
+    slug: "heroku",
+    job: "heroku",
+    region: "us",
+    api: "https://deploypmp-prod-ffc603da7571.herokuapp.com/api"
+  },
+  {
+    slug: "render",
+    job: "render",
+    region: "oregon",
+    api: "https://deploypmp-api-prod.onrender.com/api"
+  },
   {
     slug: "supabase",
     job: "supabase",
+    region: "us-east-1",
     api: "https://fcrprqfkmhwujromcjlf.supabase.co/functions/v1/api"
   }
 ];
@@ -85,7 +99,7 @@ async function getDeploySeconds() {
 const deploySeconds = await getDeploySeconds();
 const results = [];
 
-for (const { slug, job, api } of TARGETS) {
+for (const { slug, job, region, api } of TARGETS) {
   try {
     console.log(`Measuring ${slug}...`);
     const coldStartMs = await measureColdStart(`${api}/platforms`);
@@ -98,6 +112,7 @@ for (const { slug, job, api } of TARGETS) {
 
     results.push({
       slug,
+      region,
       coldStartMs,
       ...load,
       deploySeconds: deploySeconds.get(job) ?? null,

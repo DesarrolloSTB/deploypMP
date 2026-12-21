@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import type { Platform } from "@deploypmp/core-data";
+import type { Platform, PlatformCategory } from "@deploypmp/core-data";
 import { ComparisonTable, EMPTY_TABLE_MESSAGE } from "../components/ComparisonTable";
+import { DecisionGuide } from "../components/DecisionGuide";
 import { PlatformCard } from "../components/PlatformCard";
 import { PlatformFilters } from "../components/PlatformFilters";
 import { ErrorState, LoadingState } from "../components/Status";
 import { canRetry, errorMessage } from "../lib/errors";
 import { fetchPlatforms } from "../lib/api";
-import { matchesSearch, readFilters, toApiParams, writeFilters, type UrlFilters } from "../lib/filters";
+import {
+  EMPTY_FILTERS,
+  matchesSearch,
+  readFilters,
+  toApiParams,
+  writeFilters,
+  type UrlFilters
+} from "../lib/filters";
+import { findHost } from "../lib/host";
+
+const host = findHost(window.location.hostname);
 
 export function HomePage() {
   const [platforms, setPlatforms] = useState<Platform[]>([]);
@@ -26,6 +37,12 @@ export function HomePage() {
   const updateFilters = (next: UrlFilters) => {
     setSearch(next.q);
     setSearchParams(writeFilters(next), { replace: true, preventScrollReset: true });
+  };
+
+  // Decision guide (DEP-77): show only the recommended category and scroll to the platforms.
+  const showCategory = (category: PlatformCategory) => {
+    updateFilters({ ...EMPTY_FILTERS, sort: filters.sort, category });
+    document.getElementById("plataformas")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   useEffect(() => {
@@ -75,7 +92,7 @@ export function HomePage() {
             decisión de infraestructura sea más sencilla.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#plataformas">
+            <a className="button button-primary" href="#comparativa">
               Comparar plataformas <span aria-hidden="true">↓</span>
             </a>
             <Link className="button button-quiet" to="/estimate">
@@ -103,12 +120,29 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="intro-strip" aria-label="Resumen de la comparativa">
-        <p>
-          <strong>Una decisión de arquitectura, no solo un precio.</strong> Compara
-          filosofía, capacidades y costos de referencia en un solo lugar.
-        </p>
-        <span>DATOS CENTRALIZADOS · API FASTIFY</span>
+      {host && (
+        <section className="intro-strip" aria-label="Dónde está desplegada esta página">
+          <p>
+            Estás viendo el despliegue de <strong>{host.name}</strong>.
+          </p>
+          <Link className="text-link" to={`/platforms/${host.slug}`}>
+            Ver qué es, cuánto cuesta y cómo se compara <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+      )}
+
+      <section className="section" id="guia" aria-labelledby="guia-title">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">GUÍA DE DECISIÓN</span>
+            <h2 id="guia-title">¿Qué tipo de plataforma necesitas?</h2>
+          </div>
+          <p>
+            Tres preguntas para saber si tu app encaja mejor en Jamstack, en un
+            backend como servicio o en una PaaS.
+          </p>
+        </div>
+        <DecisionGuide onShowCategory={showCategory} />
       </section>
 
       <section className="section" id="plataformas">
@@ -170,10 +204,6 @@ export function HomePage() {
               onSortChange={(sort) => updateFilters({ ...filters, q: search, sort })}
             />
           )}
-          <p className="table-footnote">
-            * Precio de entrada orientativo en USD. No representa una cotización;
-            consulta el sitio oficial para límites, consumo e impuestos.
-          </p>
         </div>
       </section>
     </>

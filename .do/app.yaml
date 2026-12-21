@@ -17,6 +17,9 @@ services:
       - key: NODE_ENV
         value: production
         scope: RUN_TIME
+      - key: CORS_ORIGIN
+        value: https://deploypmp-prod-sjmpq.ondigitalocean.app,https://deploypmp.amplify.app
+        scope: RUN_TIME
 
 static_sites:
   - name: web
@@ -28,9 +31,11 @@ static_sites:
     output_dir: apps/web/dist
     catchall_document: index.html
     envs:
-      # Reemplazar tras crear la app una vez: ver infra/digitalocean/README.md
       - key: VITE_API_URL
-        value: https://deploypmp-prod-CHANGE_ME.ondigitalocean.app
+        value: https://deploypmp-prod-sjmpq.ondigitalocean.app
+        scope: BUILD_TIME
+      - key: VITE_HOST_PLATFORM
+        value: digitalocean
         scope: BUILD_TIME
 
 ingress:

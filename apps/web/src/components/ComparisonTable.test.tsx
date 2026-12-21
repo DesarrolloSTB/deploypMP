@@ -29,7 +29,18 @@ describe("ComparisonTable", () => {
 
     const table = screen.getByRole("table", { name: "Comparativa de plataformas de despliegue" });
     const headers = within(table).getAllByRole("columnheader").map((th) => th.textContent);
-    expect(headers).toEqual(["Plataforma", "Categoría", "Nivel gratis", "Precio base*", "Docker", "Ideal para"]);
+    expect(headers).toEqual([
+      "Plataforma",
+      "Categoría",
+      "Frontend",
+      "Backend",
+      "Base de datos",
+      "Almacenamiento",
+      "Docker",
+      "Serverless",
+      "Plan gratis",
+      "Precio base*"
+    ]);
     expect(within(table).getAllByRole("row")).toHaveLength(SAMPLE_PLATFORMS.length + 1);
   });
 
@@ -86,5 +97,14 @@ describe("ComparisonTable", () => {
     screen.getByRole("button", { name: /Precio base/ }).focus();
     await user.keyboard("{Enter}");
     expect(rowNames()[0]).toBe("Railway");
+  });
+
+  it("highlights the row of the current platform", () => {
+    renderTable(<ComparisonTable platforms={SAMPLE_PLATFORMS} current="render" />);
+
+    const renderRow = screen.getByRole("rowheader", { name: "Render" }).closest("tr")!;
+    const vercelRow = screen.getByRole("rowheader", { name: "Vercel" }).closest("tr")!;
+    expect(renderRow.getAttribute("aria-current")).toBe("true");
+    expect(vercelRow.getAttribute("aria-current")).toBeNull();
   });
 });

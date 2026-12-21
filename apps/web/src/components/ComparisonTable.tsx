@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Platform } from "@deploypmp/core-data";
+import { FEATURE_LABELS } from "../lib/features";
 import { formatUsd } from "../lib/format";
 import { ariaSort, nextSort, sortPlatforms, type SortKey, type SortState } from "../lib/sort";
 import { CategoryBadge } from "./CategoryBadge";
@@ -10,6 +11,8 @@ export const EMPTY_TABLE_MESSAGE = "No hay plataformas que coincidan con tus fil
 interface ComparisonTableProps {
   platforms: Platform[];
   caption?: string;
+  /** Slug of the row to highlight. */
+  current?: string;
   /** Current sort. Without it the rows keep the order they arrive in. */
   sort?: SortState;
   /** When given, the "Plataforma" and "Precio base" headers become sort buttons. */
@@ -29,6 +32,7 @@ const SORT_ICON = { ascending: "\u2191", descending: "\u2193", none: "\u2195" } 
 export function ComparisonTable({
   platforms,
   caption = "Comparativa de plataformas de despliegue",
+  current,
   sort,
   onSortChange
 }: ComparisonTableProps) {
@@ -56,38 +60,44 @@ export function ComparisonTable({
   };
 
   return (
-    <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>
-      <table className="comparison-table">
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr>
-            {sortableHeader("name", "Plataforma")}
-            <th scope="col">Categoría</th>
-            <th scope="col">Nivel gratis</th>
-            {sortableHeader("price", "Precio base*")}
-            <th scope="col">Docker</th>
-            <th scope="col">Ideal para</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((platform) => (
-            <tr key={platform.slug}>
-              <th scope="row">
-                <Link className="row-link" to={`/platforms/${platform.slug}`}>
-                  {platform.name}
-                </Link>
-              </th>
-              <td><CategoryBadge category={platform.category} /></td>
-              <td><YesNo value={platform.features.freeTier} /></td>
-              <td className="table-price">
-                {formatUsd(platform.pricing.productionMonthlyUsd)} / mes
-              </td>
-              <td><YesNo value={platform.features.docker} /></td>
-              <td className="best-for">{platform.bestFor}</td>
+    <>
+      <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>
+        <table className="comparison-table">
+          <caption className="sr-only">{caption}</caption>
+          <thead>
+            <tr>
+              {sortableHeader("name", "Plataforma")}
+              <th scope="col">Categoría</th>
+              {FEATURE_LABELS.map(([key, label]) => (
+                <th scope="col" key={key}>{label}</th>
+              ))}
+              {sortableHeader("price", "Precio base*")}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((platform) => (
+              <tr key={platform.slug} aria-current={platform.slug === current || undefined}>
+                <th scope="row">
+                  <Link className="row-link" to={`/platforms/${platform.slug}`}>
+                    {platform.name}
+                  </Link>
+                </th>
+                <td><CategoryBadge category={platform.category} /></td>
+                {FEATURE_LABELS.map(([key]) => (
+                  <td key={key}><YesNo value={platform.features[key]} /></td>
+                ))}
+                <td className="table-price">
+                  {formatUsd(platform.pricing.productionMonthlyUsd)} / mes
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="table-footnote">
+        * Precio de entrada orientativo en USD. No representa una cotización;
+        consulta el sitio oficial para límites, consumo e impuestos.
+      </p>
+    </>
   );
 }

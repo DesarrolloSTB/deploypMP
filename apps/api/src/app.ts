@@ -1,13 +1,10 @@
 import { fileURLToPath } from "node:url";
 import cors from "@fastify/cors";
-import fastifyStatic from "@fastify/static";
 import Fastify from "fastify";
 import type { FastifyError } from "fastify";
 import {
   CostInputSchema,
   estimateCost,
-  EstimateInputSchema,
-  estimateMonthlyCost,
   filterPlatforms,
   PLATFORMS,
   PlatformFiltersSchema
@@ -30,6 +27,9 @@ export async function buildApp(webRoot?: string) {
   if (config.SERVE_STATIC) {
     // Not at the top of the file: Netlify bundles to CommonJS, where import.meta.url is empty.
     const root = webRoot ?? fileURLToPath(new URL("../../web/dist", import.meta.url));
+    // Loaded only here: on Vercel it is never needed, and its ESM dependencies make the
+    // function crash at start (ERR_REQUIRE_ESM) if it is imported at the top.
+    const { default: fastifyStatic } = await import("@fastify/static");
     await app.register(fastifyStatic, { root });
   }
 
@@ -81,10 +81,6 @@ export async function buildApp(webRoot?: string) {
       ? { data: estimateCost(platform, input) }
       : reply.code(404).send(PLATFORM_NOT_FOUND);
   });
-
-  app.post("/api/estimate/compare", async (request) => ({
-    data: estimateMonthlyCost(EstimateInputSchema.parse(request.body))
-  }));
 
   return app;
 }

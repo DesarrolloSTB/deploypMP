@@ -57,11 +57,11 @@ describe("buildApp", () => {
     expect(response.json()).toEqual({ error: "Error interno del servidor.", statusCode: 500 });
   });
 
-  it("lists the 8 platforms", async () => {
+  it("lists the 9 platforms", async () => {
     const response = await app.inject("/api/platforms");
 
     expect(response.statusCode).toBe(200);
-    expect(response.json().data).toHaveLength(8);
+    expect(response.json().data).toHaveLength(9);
   });
 
   it("reads the filters from the query string", async () => {
@@ -113,16 +113,5 @@ describe("buildApp", () => {
     const response = await app.inject({ method: "POST", url: "/api/estimate", body });
 
     expect(response.statusCode).toBe(statusCode);
-  });
-
-  it("compares the entry price of the 8 platforms", async () => {
-    const response = await app.inject({
-      method: "POST",
-      url: "/api/estimate/compare",
-      body: { tier: "production", projects: 1, environments: 1 }
-    });
-
-    expect(response.statusCode).toBe(200);
-    expect(response.json().data.estimates).toHaveLength(8);
   });
 });

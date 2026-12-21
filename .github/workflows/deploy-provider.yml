@@ -7,6 +7,37 @@ on:
         description: Entorno de GitHub que aporta las variables y secretos
         required: true
         type: string
+      provider:
+        description: Proveedor específico o all
+        required: false
+        default: all
+        type: string
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Entorno a desplegar
+        type: choice
+        required: true
+        default: qa
+        options:
+          - qa
+          - production
+      provider:
+        description: Proveedor a desplegar (o all para todos)
+        type: choice
+        required: true
+        default: elasticbeanstalk
+        options:
+          - all
+          - elasticbeanstalk
+          - vercel
+          - netlify
+          - render
+          - railway
+          - heroku
+          - digitalocean
+          - amplify
+          - supabase
 
 jobs:
   deploy:
@@ -20,19 +51,53 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        provider: [vercel, netlify, render, railway, heroku, digitalocean, amplify, supabase]
+        provider: ${{ (inputs.provider == '' || inputs.provider == 'all') && fromJSON('["vercel","netlify","render","railway","heroku","digitalocean","amplify","supabase","elasticbeanstalk"]') || fromJSON(format('["{0}"]', inputs.provider)) }}
     steps:
       - name: Obtener código
         uses: actions/checkout@v4
 
       - name: Configurar pnpm
-        if: matrix.provider == 'supabase' || matrix.provider == 'netlify'
+        if: matrix.provider == 'supabase' || matrix.provider == 'netlify' || matrix.provider == 'vercel' || matrix.provider == 'elasticbeanstalk'
         uses: pnpm/action-setup@v4
 
-      # DEP-26: vercel deploy
+      - name: Configurar Node.js
+        if: matrix.provider == 'vercel' || matrix.provider == 'elasticbeanstalk'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # DEP-26: vercel deploy (dos proyectos; QA es un Preview con alias fijo)
       - name: Deploy vercel
         if: matrix.provider == 'vercel'
-        run: echo "vercel deploy pendiente (DEP-26)"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_API_PROJECT_ID: ${{ vars.VERCEL_API_PROJECT_ID }}
+          VERCEL_WEB_PROJECT_ID: ${{ vars.VERCEL_WEB_PROJECT_ID }}
+        run: |
+          target=preview
+          prod=""
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            target=production
+            prod="--prod"
+          fi
+
+          # $1: id del proyecto; $2: URL publica, que en QA es el alias
+          deploy() {
+            export VERCEL_PROJECT_ID="$1"
+            rm -rf .vercel
+            # pull trae las variables de Vercel del entorno (Preview o Production)
+            npx -y vercel@69.4.0 pull --yes --environment="$target" --token="$VERCEL_TOKEN"
+            npx -y vercel@69.4.0 build $prod --token="$VERCEL_TOKEN"
+            url=$(npx -y vercel@69.4.0 deploy --prebuilt $prod --token="$VERCEL_TOKEN")
+            if [ -z "$prod" ]; then
+              npx -y vercel@69.4.0 alias set "$url" "${2#https://}" --token="$VERCEL_TOKEN"
+            fi
+          }
+
+          # Primero la API: la web QA y PROD la llaman por su alias
+          deploy "$VERCEL_API_PROJECT_ID" "$API_URL"
+          deploy "$VERCEL_WEB_PROJECT_ID" "$WEB_URL"
 
       # DEP-29: netlify deploy (un solo sitio: QA es el alias qa)
       - name: Deploy netlify
@@ -40,6 +105,7 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+          VITE_HOST_PLATFORM: ${{ matrix.provider }}
         run: |
           pnpm install --frozen-lockfile
           if [ "${{ inputs.environment }}" = "production" ]; then
@@ -109,6 +175,7 @@ jobs:
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.SUPABASE_NETLIFY_SITE_ID }}
+          VITE_HOST_PLATFORM: ${{ matrix.provider }}
         run: |
           pnpm install --frozen-lockfile
           # La web agrega /api a cada ruta, y la URL de la funcion ya termina en /api
@@ -116,6 +183,50 @@ jobs:
           echo '/* /index.html 200' > apps/web/dist/_redirects
           npx -y supabase@3 functions deploy api --remote="$SUPABASE_PROJECT_REF" --use-api --yes
           npx -y netlify-cli deploy --prod --no-build --filter=web --site "$NETLIFY_SITE_ID" --dir="$PWD/apps/web/dist"
+
+      # Elastic Beanstalk deploy (SingleInstance, t3.micro, us-east-2)
+      - name: Configurar credenciales de AWS
+        if: matrix.provider == 'elasticbeanstalk'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+
+      - name: Deploy elasticbeanstalk
+        if: matrix.provider == 'elasticbeanstalk'
+        env:
+          VITE_HOST_PLATFORM: aws-elastic-beanstalk
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm turbo run build --filter=api --filter=web
+
+          rm -rf /tmp/eb-bundle deploy-eb.zip
+          pnpm --config.node-linker=hoisted --filter=api deploy --prod /tmp/eb-bundle/apps/api
+          printf 'web: PORT=${PORT:-8080} node apps/api/dist/index.js\n' > /tmp/eb-bundle/Procfile
+          mkdir -p /tmp/eb-bundle/apps/web
+          cp -r apps/web/dist /tmp/eb-bundle/apps/web/dist
+          (cd /tmp/eb-bundle && zip -qr "$GITHUB_WORKSPACE/deploy-eb.zip" .)
+          ls -lh deploy-eb.zip
+
+          EB_ENV="deploymp-qa"
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            EB_ENV="deploymp-prod"
+          fi
+          BUCKET=$(aws elasticbeanstalk create-storage-location --query S3Bucket --output text)
+          VERSION_LABEL="v-${{ inputs.environment }}-$(date +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          S3_KEY="deployMP/${VERSION_LABEL}.zip"
+
+          aws s3 cp deploy-eb.zip "s3://${BUCKET}/${S3_KEY}"
+          aws elasticbeanstalk create-application-version \
+            --application-name deployMP \
+            --version-label "${VERSION_LABEL}" \
+            --source-bundle "S3Bucket=${BUCKET},S3Key=${S3_KEY}"
+          aws elasticbeanstalk update-environment \
+            --environment-name "${EB_ENV}" \
+            --version-label "${VERSION_LABEL}"
+          aws elasticbeanstalk wait environment-updated \
+            --environment-names "${EB_ENV}"
 
       - name: Smoke API
         run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "$API_URL/health"

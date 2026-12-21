@@ -5,13 +5,22 @@ export const PLATFORMS: Platform[] = [
     slug: "vercel",
     name: "Vercel",
     category: "Frontend",
-    tagline: "Despliegue frontend con experiencia de desarrollo cuidada.",
+    tagline: "Despliegue frontend con una vista previa por cada cambio.",
+    whatIs:
+      "Una plataforma en la nube para publicar páginas web y funciones, creada por el equipo de Next.js.",
+    howItWorks:
+      "Sirve la web desde una red global (CDN) y ejecuta el backend como funciones que arrancan cuando llega una petición.",
     philosophy:
       "Acerca el despliegue al flujo de trabajo del frontend: cada cambio puede generar una vista previa y la infraestructura escala bajo demanda.",
     bestFor:
       "Aplicaciones React/Next.js, equipos frontend y sitios que necesitan previews por pull request.",
     notFor:
       "Backends con procesos permanentes o apps comerciales que quieran quedarse en el plan gratuito.",
+    deploySteps: [
+      "Conecta el repositorio de GitHub o ejecuta vercel deploy con su CLI.",
+      "Vercel detecta el framework, construye la web y publica la API como funciones.",
+      "Cada rama recibe una URL de vista previa; la rama de producción usa la URL principal."
+    ],
     rules: [
       "El plan Hobby es solo para uso personal o no comercial.",
       "Si Hobby supera sus límites, Vercel puede pausar el equipo y no permite comprar más uso.",
@@ -56,11 +65,20 @@ export const PLATFORMS: Platform[] = [
     slug: "netlify",
     name: "Netlify",
     category: "Frontend",
-    tagline: "Plataforma web con workflows de deploy y edge.",
+    tagline: "Sitios y apps web con deploy continuo y funciones en el edge.",
+    whatIs: "Una plataforma para publicar sitios web estáticos y añadirles funciones de backend.",
+    howItWorks:
+      "Construye la web, la reparte desde una CDN y ejecuta el backend como funciones que arrancan cuando llega una petición.",
     philosophy:
       "Automatiza el ciclo de vida de un sitio moderno integrando build, deploy, distribución y funciones en un mismo flujo.",
     bestFor: "Sitios estáticos, Jamstack, documentación y equipos que priorizan deploy previews.",
-    notFor: "Equipos que necesitan desplegar su propia imagen Docker.",
+    notFor:
+      "Equipos que necesitan desplegar su propia imagen Docker o un servidor siempre encendido.",
+    deploySteps: [
+      "Describe el build, la carpeta publicada y las funciones en netlify.toml.",
+      "Conecta el repositorio o ejecuta netlify deploy con su CLI.",
+      "Con --alias publicas una versión de prueba; con --prod, la principal."
+    ],
     rules: [
       "Todo se paga con créditos: 15 por deploy a producción y 20 por GB transferido.",
       "Al agotar los 300 créditos gratis, todos los sitios se pausan hasta el siguiente ciclo.",
@@ -107,12 +125,21 @@ export const PLATFORMS: Platform[] = [
     name: "Render",
     category: "PaaS",
     tagline: "Servicios web, workers y bases de datos sin gestionar servidores.",
+    whatIs:
+      "Una plataforma como servicio (PaaS) para alojar APIs, webs, tareas en segundo plano y bases de datos.",
+    howItWorks:
+      "Corre tu API en un contenedor y sirve la web estática desde una CDN, sin que administres el servidor.",
     philosophy:
       "Ofrece una abstracción PaaS directa: conectar un repositorio, elegir un servicio y dejar que la plataforma gestione el despliegue.",
     bestFor:
       "APIs, aplicaciones web y workers que necesitan procesos persistentes con una operación sencilla.",
     notFor:
       "APIs en el plan gratuito que deben responder siempre al instante, o sitios con mucha transferencia.",
+    deploySteps: [
+      "Describe la API y la web en render.yaml y conecta el repositorio.",
+      "Render construye la imagen Docker de la API y publica los archivos de la web.",
+      "Cada despliegue empieza con un push o con una llamada a su deploy hook."
+    ],
     rules: [
       "El servicio gratis se duerme tras 15 minutos sin tráfico y tarda cerca de un minuto en despertar.",
       "Hay 750 horas gratis al mes por workspace; al agotarlas, los servicios gratis se suspenden.",
@@ -158,12 +185,21 @@ export const PLATFORMS: Platform[] = [
     slug: "railway",
     name: "Railway",
     category: "PaaS",
-    tagline: "Despliegue basado en proyectos y consumo.",
+    tagline: "Servicios agrupados por proyecto y pago según el consumo.",
+    whatIs:
+      "Una plataforma como servicio (PaaS) para desplegar varios servicios y bases de datos en un mismo proyecto.",
+    howItWorks:
+      "Construye tu código como un contenedor, lo mantiene encendido y cobra por la CPU y la memoria que usa.",
     philosophy:
       "Prioriza llevar una aplicación de código a un entorno desplegado rápidamente y cobrar según los recursos consumidos.",
     bestFor:
       "Prototipos, APIs, workers y proyectos que quieren desplegar varios servicios con poca configuración.",
     notFor: "Equipos que necesitan una factura fija: el costo cambia con el consumo.",
+    deploySteps: [
+      "Crea un proyecto con un entorno para QA y otro para producción.",
+      "Conecta el repositorio o ejecuta railway up con su CLI.",
+      "Railway construye con tu Dockerfile, o detecta el lenguaje, y arranca el servicio."
+    ],
     rules: [
       "El plan Free no pide tarjeta y da USD 5 de uso al mes; al gastarlos, los servicios se detienen.",
       "En Free los servicios se duermen tras 5 a 10 minutos sin tráfico de salida.",
@@ -210,11 +246,20 @@ export const PLATFORMS: Platform[] = [
     name: "Heroku",
     category: "PaaS",
     tagline: "PaaS administrado con ecosistema maduro de add-ons.",
+    whatIs:
+      "Una de las primeras plataformas como servicio (PaaS): alojas tu app sin configurar servidores.",
+    howItWorks:
+      "Convierte tu código en un paquete ejecutable y lo corre en contenedores llamados dynos.",
     philosophy:
       "Reduce la carga operativa de desplegar aplicaciones mediante buildpacks, dynos y servicios gestionados.",
     bestFor:
       "Aplicaciones web tradicionales, equipos que valoran la simplicidad operativa y proyectos que usan add-ons.",
     notFor: "Pruebas sin presupuesto o apps que guardan archivos en disco.",
+    deploySteps: [
+      "Crea la app y escribe en el Procfile el comando que la arranca.",
+      "Sube el código con git push heroku main.",
+      "Heroku instala, construye y arranca el dyno en el puerto $PORT."
+    ],
     rules: [
       "Pide verificar la cuenta con tarjeta antes de crear una app.",
       "El dyno Eco se duerme tras 30 minutos sin tráfico y comparte 1 000 horas al mes por cuenta.",
@@ -260,11 +305,20 @@ export const PLATFORMS: Platform[] = [
     name: "DigitalOcean App Platform",
     category: "PaaS",
     tagline: "PaaS administrado dentro del ecosistema DigitalOcean.",
+    whatIs:
+      "El servicio PaaS de DigitalOcean: publica webs, APIs y contenedores sin administrar máquinas virtuales.",
+    howItWorks:
+      "Construye tu repositorio, corre la API en contenedores de tamaño fijo y sirve la web estática desde una CDN.",
     philosophy:
       "Simplifica el deploy de aplicaciones mientras ofrece una ruta de crecimiento hacia otros servicios de DigitalOcean.",
     bestFor:
       "Equipos que desean una PaaS sencilla y ya operan droplets, bases de datos o infraestructura en DigitalOcean.",
     notFor: "Backends gratuitos: el nivel gratis solo cubre sitios estáticos.",
+    deploySteps: [
+      "Describe la API y la web en un archivo de especificación (app spec).",
+      "Crea la app desde el panel o con doctl apps create --spec.",
+      "App Platform construye con tu Dockerfile o con un buildpack y publica la URL."
+    ],
     rules: [
       "Gratis hasta 3 apps con sitios estáticos y 1 GiB de transferencia por app.",
       "App Platform no tiene volúmenes: el disco local se pierde en cada deploy y tiene un máximo de 4 GiB.",
@@ -311,11 +365,20 @@ export const PLATFORMS: Platform[] = [
     name: "AWS Amplify (Gen 2)",
     category: "Cloud",
     tagline: "Experiencia full-stack sobre servicios de AWS.",
+    whatIs:
+      "El servicio de AWS para publicar aplicaciones web y conectarlas con un backend en la misma nube.",
+    howItWorks:
+      "Construye y publica la web desde Git, y crea el backend en AWS a partir de código TypeScript.",
     philosophy:
       "Combina herramientas de frontend y definición de backend con la amplitud de servicios y regiones de AWS.",
     bestFor:
       "Equipos frontend que quieren añadir autenticación, datos y funciones serverless integrados con AWS.",
     notFor: "Equipos que quieren desplegar un contenedor propio o evitar el ecosistema de AWS.",
+    deploySteps: [
+      "Define el backend en TypeScript dentro de la carpeta amplify.",
+      "Conecta el repositorio en la consola de Amplify; amplify.yml describe el build.",
+      "Cada rama conectada tiene su propia URL y su propio backend."
+    ],
     rules: [
       "Al agotar una cuota de Basic, ese recurso se pausa hasta el mes siguiente y no se cobra.",
       "Cada build puede durar 1 hora como máximo.",
@@ -362,11 +425,20 @@ export const PLATFORMS: Platform[] = [
     name: "Supabase",
     category: "Backend as a Service",
     tagline: "Backend open source con PostgreSQL administrado.",
+    whatIs:
+      "Un backend como servicio (BaaS): una base PostgreSQL lista, con autenticación, archivos y funciones.",
+    howItWorks:
+      "Crea una base PostgreSQL, genera una API sobre ella y ejecuta tu propio código en Edge Functions.",
     philosophy:
       "Acelera el desarrollo del backend exponiendo una base PostgreSQL junto con autenticación, almacenamiento y APIs.",
     bestFor:
       "Aplicaciones que necesitan PostgreSQL, autenticación y almacenamiento sin construir todo el backend desde cero.",
     notFor: "Alojar el frontend o una API Node.js ya hecha: las Edge Functions corren en Deno.",
+    deploySteps: [
+      "Crea un proyecto en el panel de Supabase.",
+      "Publica la API con supabase functions deploy.",
+      "Publica la web en otro proveedor, como Netlify: Supabase no aloja páginas web."
+    ],
     rules: [
       "Un proyecto gratis se pausa tras 1 semana sin actividad.",
       "El plan gratis permite 2 proyectos activos.",
@@ -405,6 +477,67 @@ export const PLATFORMS: Platform[] = [
       storage: true,
       docker: false,
       serverless: true,
+      freeTier: true
+    }
+  },
+  {
+    slug: "aws-elastic-beanstalk",
+    name: "AWS Elastic Beanstalk",
+    category: "Cloud",
+    tagline: "PaaS administrada sobre EC2 para publicar aplicaciones en AWS.",
+    whatIs:
+      "El servicio de AWS para desplegar aplicaciones web y APIs sobre instancias EC2 administradas sin configurar servidores.",
+    howItWorks:
+      "Subes un paquete ZIP o imagen y Elastic Beanstalk aprovisiona la instancia EC2, el runtime y la red automáticamente.",
+    philosophy:
+      "Automatiza el aprovisionamiento y las actualizaciones de tu aplicación en AWS manteniendo acceso directo a los recursos EC2 subyacentes.",
+    bestFor:
+      "Equipos que quieren desplegar en AWS con control de instancias EC2 sin gestionar scripts de infraestructura.",
+    notFor:
+      "Proyectos pequeños que buscan despliegues instantáneos desde Git sin configurar roles ni permisos IAM.",
+    deploySteps: [
+      "Crea la aplicación y el entorno web en Elastic Beanstalk con Node.js 22 en instancia única t3.micro.",
+      "Configura las variables SERVE_STATIC=true y NODE_ENV=production en las propiedades del entorno.",
+      "Compila el monorepo y sube el paquete ZIP mediante la consola o el workflow de GitHub Actions."
+    ],
+    rules: [
+      "El servicio Elastic Beanstalk no tiene cargo adicional; solo se facturan los recursos EC2, EBS, IPv4 y S3 usados.",
+      "La capa gratuita de AWS cubre 750 horas al mes de t3.micro durante los primeros 12 meses.",
+      "El modo instancia única evita el costo fijo de un Application Load Balancer."
+    ],
+    strengths: [
+      "Control directo de instancias EC2 y variables de entorno",
+      "Integración nativa con IAM, S3 y CloudWatch en AWS",
+      "Actualizaciones de versión con rollback sencillo"
+    ],
+    tradeoffs: [
+      "Requiere empaquetar dependencias compiladas para Linux en el ZIP",
+      "Los despliegues tardan varios minutos al aprovisionar EC2"
+    ],
+    pricing: {
+      hobbyMonthlyUsd: 0,
+      productionMonthlyUsd: 11,
+      model:
+        "Sin costo extra por el servicio; pagas la instancia EC2 (gratis 12 meses en capa gratuita, luego desde USD 11/mes con IPv4).",
+      caveat:
+        "Activar balanceador de carga o base de datos RDS suma cargos fijos mensuales adicionales.",
+      usage: {
+        compute: "USD 0.0104 por hora en t3.micro más USD 0.005 por hora de IPv4 pública",
+        includedBandwidthGb: 100,
+        bandwidthGbUsd: 0.09,
+        includedBuildMinutes: 0,
+        buildMinuteUsd: null
+      },
+      officialUrl: "https://aws.amazon.com/elasticbeanstalk/pricing/",
+      checkedAt: "2026-12-21"
+    },
+    features: {
+      frontend: true,
+      backend: true,
+      database: false,
+      storage: true,
+      docker: true,
+      serverless: false,
       freeTier: true
     }
   }
