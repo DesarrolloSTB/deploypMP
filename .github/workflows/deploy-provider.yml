@@ -20,17 +20,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        provider: [vercel, netlify, render, railway, heroku, digitalocean, amplify, supabase]
+        provider:
+          [
+            vercel,
+            netlify,
+            render,
+            railway,
+            heroku,
+            digitalocean,
+            amplify,
+            supabase,
+            elasticbeanstalk
+          ]
     steps:
       - name: Obtener código
         uses: actions/checkout@v4
 
       - name: Configurar pnpm
-        if: matrix.provider == 'supabase' || matrix.provider == 'netlify' || matrix.provider == 'vercel'
+        if: matrix.provider == 'supabase' || matrix.provider == 'netlify' || matrix.provider == 'vercel' || matrix.provider == 'elasticbeanstalk'
         uses: pnpm/action-setup@v4
 
       - name: Configurar Node.js
-        if: matrix.provider == 'vercel'
+        if: matrix.provider == 'vercel' || matrix.provider == 'elasticbeanstalk'
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -152,6 +163,53 @@ jobs:
           echo '/* /index.html 200' > apps/web/dist/_redirects
           npx -y supabase@3 functions deploy api --remote="$SUPABASE_PROJECT_REF" --use-api --yes
           npx -y netlify-cli deploy --prod --no-build --filter=web --site "$NETLIFY_SITE_ID" --dir="$PWD/apps/web/dist"
+
+      # Elastic Beanstalk deploy (SingleInstance, t3.micro, us-east-2)
+      - name: Configurar credenciales de AWS
+        if: matrix.provider == 'elasticbeanstalk'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+
+      - name: Deploy elasticbeanstalk
+        if: matrix.provider == 'elasticbeanstalk'
+        env:
+          VITE_HOST_PLATFORM: aws-elastic-beanstalk
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm turbo run build --filter=api --filter=web
+          zip -qr deploy-eb.zip \
+            Procfile \
+            package.json \
+            node_modules \
+            apps/api/package.json \
+            apps/api/dist \
+            apps/api/node_modules \
+            apps/web/package.json \
+            apps/web/dist \
+            packages/core-data/package.json \
+            packages/core-data/dist
+
+          EB_ENV="deploymp-qa"
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            EB_ENV="deploymp-prod"
+          fi
+          BUCKET=$(aws elasticbeanstalk create-storage-location --query S3Bucket --output text)
+          VERSION_LABEL="v-${{ inputs.environment }}-$(date +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          S3_KEY="deployMP/${VERSION_LABEL}.zip"
+
+          aws s3 cp deploy-eb.zip "s3://${BUCKET}/${S3_KEY}"
+          aws elasticbeanstalk create-application-version \
+            --application-name deployMP \
+            --version-label "${VERSION_LABEL}" \
+            --source-bundle "S3Bucket=${BUCKET},S3Key=${S3_KEY}"
+          aws elasticbeanstalk update-environment \
+            --environment-name "${EB_ENV}" \
+            --version-label "${VERSION_LABEL}"
+          aws elasticbeanstalk wait environment-updated \
+            --environment-names "${EB_ENV}"
 
       - name: Smoke API
         run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "$API_URL/health"
