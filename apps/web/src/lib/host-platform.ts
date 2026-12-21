@@ -8,6 +8,9 @@ const HOST_PLATFORM_MAP: Record<string, string> = {
   "digitalocean-app-platform": "digitalocean-app-platform",
   amplify: "aws-amplify",
   "aws-amplify": "aws-amplify",
+  "elastic-beanstalk": "aws-elastic-beanstalk",
+  elasticbeanstalk: "aws-elastic-beanstalk",
+  "aws-elastic-beanstalk": "aws-elastic-beanstalk",
   supabase: "supabase"
 };
 

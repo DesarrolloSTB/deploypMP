@@ -11,7 +11,8 @@ describe("findHost", () => {
     ["web-qa-df28c5b0.up.railway.app", "railway"],
     ["deploypmp-qa-c7bd98459317.herokuapp.com", "heroku"],
     ["deploypmp-qa-vneyd.ondigitalocean.app", "digitalocean-app-platform"],
-    ["deploypmp.amplify.app", "aws-amplify"]
+    ["deploypmp.amplify.app", "aws-amplify"],
+    ["deploypmp-env.eba-123456.us-east-1.elasticbeanstalk.com", "aws-elastic-beanstalk"]
   ])("%s is %s, a platform of the catalog", (hostname, slug) => {
     expect(findHost(hostname)?.slug).toBe(slug);
     expect(PLATFORMS.some((platform) => platform.slug === slug)).toBe(true);
