@@ -180,17 +180,14 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm turbo run build --filter=api --filter=web
-          zip -qr deploy-eb.zip \
-            Procfile \
-            package.json \
-            node_modules \
-            apps/api/package.json \
-            apps/api/dist \
-            apps/api/node_modules \
-            apps/web/package.json \
-            apps/web/dist \
-            packages/core-data/package.json \
-            packages/core-data/dist
+
+          rm -rf /tmp/eb-bundle deploy-eb.zip
+          pnpm --filter=api deploy --prod /tmp/eb-bundle/apps/api
+          cp Procfile package.json /tmp/eb-bundle/
+          mkdir -p /tmp/eb-bundle/apps/web
+          cp -r apps/web/dist /tmp/eb-bundle/apps/web/dist
+          (cd /tmp/eb-bundle && zip -qr "$GITHUB_WORKSPACE/deploy-eb.zip" .)
+          ls -lh deploy-eb.zip
 
           EB_ENV="deploymp-qa"
           if [ "${{ inputs.environment }}" = "production" ]; then
