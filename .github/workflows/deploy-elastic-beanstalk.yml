@@ -3,14 +3,18 @@ name: Deploy AWS Elastic Beanstalk
 on:
   workflow_dispatch:
     inputs:
+      environment:
+        description: Ambiente a desplegar
+        type: choice
+        required: true
+        default: qa
+        options:
+          - qa
+          - prod
       application_name:
         description: Nombre de la aplicación en Elastic Beanstalk
         required: true
         default: deployMP
-      environment_name:
-        description: Nombre del entorno en Elastic Beanstalk
-        required: true
-        default: deploymp-env
       aws_region:
         description: Región de AWS
         required: true
@@ -21,7 +25,7 @@ permissions:
 
 jobs:
   deploy:
-    name: Desplegar en Elastic Beanstalk
+    name: Desplegar en Elastic Beanstalk (${{ inputs.environment }})
     runs-on: ubuntu-latest
     steps:
       - name: Obtener código
@@ -67,8 +71,9 @@ jobs:
 
       - name: Subir paquete y actualizar entorno
         run: |
+          ENV_NAME="deploymp-${{ inputs.environment }}"
           BUCKET=$(aws elasticbeanstalk create-storage-location --query S3Bucket --output text)
-          VERSION_LABEL="v-$(date +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          VERSION_LABEL="v-${{ inputs.environment }}-$(date +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
           S3_KEY="${{ inputs.application_name }}/${VERSION_LABEL}.zip"
 
           aws s3 cp deploy-eb.zip "s3://${BUCKET}/${S3_KEY}"
@@ -77,16 +82,17 @@ jobs:
             --version-label "${VERSION_LABEL}" \
             --source-bundle "S3Bucket=${BUCKET},S3Key=${S3_KEY}"
           aws elasticbeanstalk update-environment \
-            --environment-name "${{ inputs.environment_name }}" \
+            --environment-name "${ENV_NAME}" \
             --version-label "${VERSION_LABEL}"
 
       - name: Esperar despliegue y verificar /health
         run: |
+          ENV_NAME="deploymp-${{ inputs.environment }}"
           aws elasticbeanstalk wait environment-updated \
-            --environment-names "${{ inputs.environment_name }}"
+            --environment-names "${ENV_NAME}"
           CNAME=$(aws elasticbeanstalk describe-environments \
-            --environment-names "${{ inputs.environment_name }}" \
+            --environment-names "${ENV_NAME}" \
             --query "Environments[0].CNAME" \
             --output text)
-          echo "Entorno disponible en: http://${CNAME}"
+          echo "Entorno ${{ inputs.environment }} disponible en: http://${CNAME}"
           curl -fsS "http://${CNAME}/health"
