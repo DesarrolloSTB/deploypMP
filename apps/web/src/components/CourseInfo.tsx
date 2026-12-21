@@ -14,7 +14,7 @@ export function CourseInfo() {
         Universidad Central del Ecuador · Carrera de Ingeniería en Sistemas de Información ·
         Asignatura de Programación Web
       </p>
-      <p>Grupo 1: Esteban Narváez, Bruno Sampedro y Daniel Tumbaco</p>
+      <p>Grupo 1: Esteban Narváez, Bruno Nicolas Sampedro Guamani y Luis Daniel Tumbaco Pullopaxi</p>
     </section>
   );
 }
