@@ -202,7 +202,7 @@ jobs:
           pnpm turbo run build --filter=api --filter=web
 
           rm -rf /tmp/eb-bundle deploy-eb.zip
-          pnpm --filter=api deploy --prod /tmp/eb-bundle/apps/api
+          pnpm --config.node-linker=hoisted --filter=api deploy --prod /tmp/eb-bundle/apps/api
           printf 'web: PORT=${PORT:-8080} node apps/api/dist/index.js\n' > /tmp/eb-bundle/Procfile
           mkdir -p /tmp/eb-bundle/apps/web
           cp -r apps/web/dist /tmp/eb-bundle/apps/web/dist
